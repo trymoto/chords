@@ -214,7 +214,6 @@ button.on{background:var(--on-bg);border-color:var(--accent);color:var(--accent)
 #lenTxt{min-width:68px;text-align:center;font-size:12px;color:var(--dim)}
 .esub{color:var(--dim);font-size:12px;margin:6px 0 2px;min-height:17px}
 .vnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 4px}
-#vTxt{min-width:128px;text-align:center;font-size:13px}
 .neckwrap{overflow-x:auto;margin:6px -6px 0;padding:0 6px}
 #neck svg{display:block;width:100%;height:auto;min-width:520px}
 #neck .hit{cursor:pointer;fill:transparent}
@@ -226,6 +225,14 @@ button.on{background:var(--on-bg);border-color:var(--accent);color:var(--accent)
 .chip.miss{background:transparent;color:var(--c);border-style:dashed}
 .inv{font-size:13px;margin:4px 0 2px;min-height:19px}
 .inv span{color:var(--dim)}
+.findbox{margin:8px 0 4px;padding:8px 10px 10px;border:1.5px dashed var(--accent);border-radius:10px;background:var(--cur-bg)}
+.fhead{display:flex;gap:8px;align-items:center}
+.fhead b{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-right:auto}
+.fhead button{padding:4px 10px;font-size:12px}
+.findlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:34px;align-items:center}
+.cand{font-weight:800;font-size:16px;padding:5px 12px}
+.cand small{font-weight:500;color:var(--dim);font-size:11px;margin-left:4px}
+.cand.on small{color:inherit;opacity:.75}
 .eopts{margin-top:10px;padding-top:10px;border-top:1px solid var(--sep)}
 #nextBox{display:none;align-items:center;gap:8px;color:var(--dim);font-size:12px;margin-left:auto}
 #nextBox svg{width:84px;height:auto}
@@ -289,7 +296,6 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
   .esub{display:none}
   .vnav{margin:6px 0 2px;gap:6px}
   .vnav>button{padding:5px 9px}
-  #vTxt{min-width:0;font-size:12px}
   .tones{margin-top:6px}
   #readout .ro:nth-child(n+3){display:none}
   #metroVol,#soundVol{width:64px!important}
@@ -365,15 +371,15 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
       </div>
       <div class="esub" id="eSub"></div>
       <div class="vnav">
-        <button id="vPrev" title="Previous voicing ([)">◀</button>
-        <span id="vTxt"></span>
-        <button id="vNext" title="Next voicing (])">▶</button>
-        <button id="vAuto" title="Pick the voicing closest to the previous chord">Auto</button>
-        <label class="field" title="Only cycle through voicings with this chord tone lowest">Bass <select id="invSel">
-          <option value="any">Any</option><option value="R">Root</option><option value="3">3rd (1st inv.)</option><option value="5">5th (2nd inv.)</option><option value="7">7th / 6th (3rd inv.)</option></select></label>
+        <button id="vAuto" title="Back to the suggested shape: playable and close to the previous chord">Auto</button>
+        <button id="findBtn" title="Put notes on the neck and see which chords they make (/)">🔍 Find chord</button>
         <div id="nextBox"><span>next</span><b id="nbName"></b><span id="nbMini"></span></div>
       </div>
       <div class="neckwrap"><div id="neck"></div></div>
+      <div id="findBox" class="findbox" style="display:none">
+        <div class="fhead"><b>These notes make</b><button id="findClear" title="Take every note off the neck">Clear neck</button><button id="findDone" title="Back to editing the chord (Esc)">Done</button></div>
+        <div id="findList" class="findlist"></div>
+      </div>
       <div class="tones" id="tones"></div>
       <div class="inv" id="invTxt"></div>
       <div class="row eopts">
@@ -403,11 +409,11 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
       <div><span class="kk"><kbd>Enter</kbd></span>Edit the selected chord</div>
       <div><span class="kk"><kbd>Tab</kbd></span>While typing: on to the next slot</div>
       <div><span class="kk"><kbd>←</kbd><kbd>→</kbd></span>Previous / next chord</div>
-      <div><span class="kk"><kbd>[</kbd><kbd>]</kbd></span>Previous / next voicing</div>
       <div><span class="kk"><kbd>S</kbd></span>Split the chord in two</div>
       <div><span class="kk"><kbd>X</kbd></span>Remove the chord</div>
       <div><span class="kk"><kbd>Del</kbd></span>Clear the chord name</div>
       <div><span class="kk"><kbd>H</kbd></span>Hear the voicing</div>
+      <div><span class="kk"><kbd>/</kbd></span>Find chord: name the notes on the neck</div>
       <div><span class="kk"><kbd>Home</kbd></span>Go to bar 1</div>
       <div><span class="kk"><kbd>↑</kbd><kbd>↓</kbd></span>Tempo ±1 BPM (with ⇧: ±5)</div>
       <div><span class="kk"><kbd>M</kbd></span>Metronome on / off</div>
@@ -418,7 +424,8 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
     </div>
     <div class="how">
       Every chord tone gets its own colour: the triad (root, 3rd, 5th) and the colour notes (7th, 6th, 9th, 11th, 13th). Faint dots show where the chord's notes sit along the whole neck; the ringed ones are the shape you play. Click a dot to play that string there, click it again (or the string name) to mute the string.
-      ◀ ▶ step through playable voicings up the neck, and <b>Bass</b> limits them to one inversion. The inversion is worked out from the lowest-pitched note, so on a high-G ukulele it isn't always the top string.
+      <b>🔍 Find chord</b> works the other way round: put notes on the neck and it lists the chords they make. Pick one to put it, with that shape, into the selected slot.
+      Each new chord starts on a playable shape close to the previous one; <b>Auto</b> brings that back after you change it. The inversion is worked out from the lowest-pitched note, so on a high-G ukulele it isn't always the top string.
       Tempo, metre, chords and voicings are saved per project, in this browser. The colours and theme are shared by all your projects.
     </div>
   </div>
@@ -692,6 +699,40 @@ function genVoicings(inst, c){
   return [...found.values()].sort((a, b) => a.pos - b.pos || a.score - b.score);
 }
 /** The voicing that sits closest to `ref` (average fret of the previous chord); with no previous chord, the lowest good one. */
+/* ---------------- naming a shape (find chord) ---------------- */
+const FIND_SUFFIXES = ['', 'm', '5', 'sus4', 'sus2', 'dim', 'aug', '7', 'm7', 'maj7', '6', 'm6', 'm7b5', 'dim7', '7sus4', 'm(maj7)', '7#5', '7b5',
+  'add9', 'madd9', '6/9', '9', 'm9', 'maj9', '7b9', '7#9', '11', 'm11', '7#11', 'maj7#11', '13', 'm13', 'maj13'];
+const nameCache = new Map();
+/** Chord names whose notes cover exactly the notes sounding in `fr` (a plain 5th, and the 9th/11th under an 11th or 13th, may be left out).
+ *  Best first: complete chords, the root in the bass, simpler names. */
+function identify(inst, fr){
+  const sn = sounding(inst, fr);
+  if (sn.length < 2) return [];
+  const pcs = new Set(sn.map(x => mod(x.m, 12))), bass = mod(sn.reduce((a, b) => b.m < a.m ? b : a).m, 12);
+  // a high-G uke's lowest note is often not on the lowest string; players don't write slash chords for that
+  const lin = inst.tuning.every((m, i, a) => !i || m > a[i - 1]);
+  const key = [...pcs].sort((a, b) => a - b).join(',') + '/' + (lin ? bass : 'r');
+  if (nameCache.has(key)) return nameCache.get(key);
+  const out = new Map();
+  for (const r of pcs) FIND_SUFFIXES.forEach((suf, i) => {
+    const sym = NICE[r] + suf, c = parseChord(sym);
+    if (!c || c.bad) return;
+    const T = new Map(c.tones.map(t => [tonePc(c, t), t]));
+    for (const p of pcs) if (!T.has(p)) return;
+    const opt = new Set(['5']);
+    if (/11/.test(suf)) opt.add('9');
+    if (/13/.test(suf)) { opt.add('9'); opt.add('11'); }
+    const missing = [];
+    for (const [p, t] of T) if (!pcs.has(p)) { if (!opt.has(t.label)) return; missing.push(t.label); }
+    const name = sym + (lin && bass !== r ? '/' + NICE[bass] : '');
+    const score = missing.length * 0.6 + i * 0.02 + (!lin || bass === r ? 0 : 0.5) +(pcs.size === 2 && suf !== '5' ? 1 : 0);
+    if (!out.has(name) || out.get(name).score > score) out.set(name, {name, root: r, exact: !missing.length, missing, score});
+  });
+  const res = [...out.values()].sort((a, b) => a.score - b.score).slice(0, 10);
+  nameCache.set(key, res);
+  return res;
+}
+
 function pickAuto(list, ref, inst){
   // on a linear tuning (guitar, bass, low-G uke) start from the root in the bass; on a high-G uke the familiar shapes often aren't
   const lin = !!inst && inst.tuning.every((m, i, a) => !i || m > a[i - 1]), anyR = list.some(v => v.bass === 'R');
@@ -706,7 +747,7 @@ function pickAuto(list, ref, inst){
 /* ---------------- settings & song ---------------- */
 // song.bars[i].segs = [{len (eighth notes), sym, v: {instrumentId: frets[]}}]; the lengths in a bar add up to 2 × beats per bar
 const DEF = {inst: 'uke-soprano', bpm: 90, bpb: 4, song: null, perRow: 4, metro: true, metroVol: 0.7, countIn: false, sound: 'chord', soundVol: 0.6,
-  overlay: 'chord', keyRoot: 0, keyScale: 'major', labels: 'degree', neck: 'all', invFilter: 'any', follow: true, palette: {}};
+  overlay: 'chord', keyRoot: 0, keyScale: 'major', labels: 'degree', neck: 'all', follow: true, palette: {}};
 const LS_KEY = 'chords.v1';
 const PROJ_KEYS = ['inst', 'bpm', 'bpb', 'song', 'perRow', 'metro', 'countIn', 'sound', 'overlay', 'keyRoot', 'keyScale'];
 let S;
@@ -1000,22 +1041,39 @@ function renderEditor(){
   if (document.activeElement !== ci) ci.value = seg.sym;
   ci.classList.toggle('bad', it.bad);
   ci.placeholder = it.own || !it.src ? 'Type a chord' : it.src.sym.trim() + ' …';
-  const c = it.c, fr = voicingOf(it), sc = scaleSet(c);
+  let c = it.c, fr = voicingOf(it), sc = scaleSet(c), cands = null;
+  if (finding) {
+    // find mode: the neck holds a free shape; colour it as the hovered (or best) name
+    cands = identify(inst, finding.fr); fr = finding.fr; sc = null;
+    const shown = cands.find(x => x.name === finding.pv) || cands[0];
+    c = shown ? parseChord(shown.name) : null;
+    const n = sounding(inst, fr).length, lk = vkey(fr) + '|' + it.bar;
+    // rebuild the buttons only when the names change, so hovering one never swaps out the button being clicked
+    if (finding.lk === lk) document.querySelectorAll('#findList .cand').forEach(b => b.classList.toggle('on', !!shown && b.dataset.name === shown.name));
+    else {
+      finding.lk = lk;
+      $('#findList').innerHTML = n < 2 ? '<span class="note">Click the neck to place at least two notes, one per string. Click a string name to mute it.</span>'
+      : !cands.length ? '<span class="note">No common chord is made of exactly these notes. Try moving or muting one.</span>'
+      : cands.map(x => `<button class="cand${x === shown ? ' on' : ''}" data-name="${esc(x.name)}" title="${x.exact ? 'Every note of the chord is here' : 'Every note but the ' + x.missing.join(' and ')}. Click to put it in bar ${it.bar + 1}">${esc(x.name)}${x.exact ? '' : '<small>no ' + x.missing.join(', ') + '</small>'}</button>`).join('');
+    }
+  }
+  $('#findBox').style.display = finding ? '' : 'none';
+  $('#findBtn').classList.toggle('on', !!finding);
   const E = barE(), b0 = (it.start - it.bar * E) / 2 + 1;
   let sub = `Bar ${it.bar + 1} · ${fmtLen(it.len)} from beat ${b0 % 1 ? Math.floor(b0) + '&' : b0}`;
-  if (it.bad) sub += ` · can't read “${esc(seg.sym.trim())}”. Try C, Am7, F#m7b5, Bbmaj9, G7#9, Dsus4, C/E`;
+  if (finding) sub = `Finding a chord · pick a name below to put it, with this shape, in bar ${it.bar + 1}. Nothing changes until you do`;
+  else if (it.bad) sub += ` · can't read “${esc(seg.sym.trim())}”. Try C, Am7, F#m7b5, Bbmaj9, G7#9, Dsus4, C/E`;
   else if (!it.own && it.src) sub += ` · ${esc(it.src.sym.trim())} carries on from bar ${it.srcBar + 1}; shape changes apply there too`;
-  else if (!it.src) sub += ' · no chord yet';
+  else if (!it.src) sub += ' · no chord yet. Type one, or use 🔍 Find chord to name a shape';
   $('#eSub').innerHTML = sub;
   $('#lenTxt').textContent = fmtLen(it.len);
   $('#lenDn').disabled = $('#lenUp').disabled = bar.segs.length < 2;
   $('#splitBtn').disabled = it.len < 2;
   $('#neck').innerHTML = neckSVG(inst, c, fr, sc);
   // voicings
-  const all = c ? voicingsFor(inst, it.src.sym) : [], list = all.filter(v => S.invFilter === 'any' || invClass(v.bass) === S.invFilter);
-  const k = fr ? vkey(fr) : '', idx = list.findIndex(v => v.key === k);
-  $('#vTxt').textContent = !c ? '–' : !all.length ? 'No shapes found' : !list.length ? 'None with that bass' : idx >= 0 ? `Voicing ${idx + 1} / ${list.length}` : `Your shape · ${list.length} more`;
-  ['#vPrev', '#vNext', '#vAuto', '#hearBtn'].forEach(s => $(s).disabled = !c || (s !== '#hearBtn' && !list.length));
+  const all = c && !finding ? voicingsFor(inst, it.src.sym) : [];
+  $('#vAuto').disabled = !!finding || !c || !all.length;
+  $('#hearBtn').disabled = !(fr && sounding(inst, fr).length);
   // tones + inversion
   let th = '';
   if (c) {
@@ -1034,6 +1092,11 @@ function renderEditor(){
       const tt = toneAt(c, tp.m), nm = (t, m) => t ? t.name + " (" + t.label + ")" : noteName(m, c.flat);
       iv = `<b>${cl !== "x" ? INV_NAME[cl] : (bt ? bt.label : GENERIC[mod(bs.m - c.root, 12)]) + " in the bass"}</b> <span>· lowest ${nm(bt, bs.m)} · top ${nm(tt, tp.m)}</span>`;
     } else iv = '<span>All strings muted</span>';
+    // the same notes under another root: Am7 is also C6/A
+    if (bs && !finding) {
+      const alt = identify(inst, fr).filter(x => x.exact && x.root !== c.root).slice(0, 3);
+      if (alt.length) iv += ` <span>· also reads as ${alt.map(x => '<b>' + esc(x.name) + '</b>').join(', ')}</span>`;
+    }
   }
   if (sc) iv += ` <span>· scale: ${noteName(sc.root, c ? c.flat : false)} ${SCALES[sc.id][0]}</span>`;
   $('#invTxt').innerHTML = iv;
@@ -1058,27 +1121,43 @@ function setVoicing(fr, hear = true){
   songChanged();
   if (hear && S.sound !== 'off') strumNow(fr);
 }
-function stepVoicing(d){
-  const it = selItem(); if (!it.c) return;
-  const inst = curInst(), list = voicingsFor(inst, it.src.sym).filter(v => S.invFilter === 'any' || invClass(v.bass) === S.invFilter);
-  if (!list.length) { toast(S.invFilter === 'any' ? 'No playable shapes found for this chord' : 'No shapes with that bass note. Set Bass to Any'); return; }
-  const fr = voicingOf(it), k = fr ? vkey(fr) : '';
-  let i = list.findIndex(v => v.key === k);
-  if (i < 0) { const p = avgPos(fr); i = d > 0 ? list.findIndex(v => avgPos(v.frets) > p) : list.length - 1 - [...list].reverse().findIndex(v => avgPos(v.frets) < p); if (i < 0 || i >= list.length) i = d > 0 ? 0 : list.length - 1; }
-  else i = mod(i + d, list.length);
-  setVoicing(list[i].frets);
-}
 function autoVoicing(){
   const it = selItem(); if (!it.c) return;
   const f = flat(), i = f.indexOf(it);
   let ref = null;
   for (let j = i - 1; j >= 0; j--) if (f[j].own && f[j].src !== it.src) { ref = avgPos(voicingOf(f[j])); break; }
-  const list = voicingsFor(curInst(), it.src.sym).filter(v => S.invFilter === 'any' || invClass(v.bass) === S.invFilter);
+  const list = voicingsFor(curInst(), it.src.sym);
   const p = pickAuto(list, ref, curInst());
   if (p) setVoicing(p.frets);
 }
+/* find chord: name whatever shape is on the neck */
+let finding = null;   // {fr: frets on the neck, pv: name being hovered}
+function startFind(){
+  if (finding) { stopFind(); return; }
+  const inst = curInst(), fr = voicingOf(selItem());
+  finding = {fr: fr && fr.length === inst.tuning.length ? fr.slice() : Array(inst.tuning.length).fill(null), pv: null};
+  renderEditor();
+}
+function stopFind(){ finding = null; renderEditor(); }
+function applyFound(name){
+  const it = selItem(), fr = finding.fr.slice();
+  remember();
+  it.seg.sym = name; it.seg.v = {[curInst().id]: fr};
+  finding = null;
+  songChanged();
+  toast(`${name} in bar ${it.bar + 1}`);
+}
 function neckClick(s, f){
-  const it = selItem(); if (!it.src) { $('#chordIn').focus(); toast('Type a chord name first'); return; }
+  if (finding) {
+    const inst = curInst(), fr = finding.fr;
+    if (f === 'x') fr[s] = fr[s] === null || fr[s] === undefined ? 0 : null;
+    else fr[s] = fr[s] === f ? null : f;
+    finding.pv = null;
+    renderEditor();
+    if (fr[s] !== null && fr[s] !== undefined) pluckNow(inst.tuning[s] + fr[s]);
+    return;
+  }
+  const it = selItem(); if (!it.src) { toast('Type a chord name, or use 🔍 Find chord to name a shape'); return; }
   const inst = curInst(), fr = (voicingOf(it) || Array(inst.tuning.length).fill(null)).slice();
   if (f === 'x') fr[s] = fr[s] === null || fr[s] === undefined ? (it.c && toneAt(it.c, inst.tuning[s]) ? 0 : null) : null;
   else fr[s] = fr[s] === f ? null : f;
@@ -1555,7 +1634,7 @@ function syncControls(){
   $('#instSel').value = S.inst; $('#bpm').value = S.bpm; $('#bpb').value = S.bpb; $('#bars').value = nBars();
   $('#perRow').value = S.perRow; $('#metroVol').value = S.metroVol; $('#soundSel').value = S.sound; $('#soundVol').value = S.soundVol;
   $('#metroBtn').classList.toggle('on', S.metro); $('#countBtn').classList.toggle('on', S.countIn); $('#followBtn').classList.toggle('on', S.follow);
-  $('#lblSel').value = S.labels; $('#neckSel').value = S.neck; $('#ovSel').value = S.overlay; $('#invSel').value = S.invFilter;
+  $('#lblSel').value = S.labels; $('#neckSel').value = S.neck; $('#ovSel').value = S.overlay;
   $('#keyRoot').value = S.keyRoot; $('#keyScale').value = S.keyScale; $('#keyBox').style.display = S.overlay === 'key' ? '' : 'none';
   $('#soundVol').disabled = S.sound === 'off';
 }
@@ -1586,7 +1665,7 @@ function initControls(){
   $('#appsBtn').addEventListener('click', e => openMenu(e.currentTarget, appsMenu()));
   $('#themeBtn').addEventListener('click', e => themeMenu(e.currentTarget));
 
-  is.addEventListener('change', () => { S.inst = is.value; chokeAll(); drawAll(); save(); toast(curInst().name + ': ' + curInst().tuning.slice().reverse().map(m => noteName(m)).join(' ')); });
+  is.addEventListener('change', () => { S.inst = is.value; finding = null; chokeAll(); drawAll(); save(); toast(curInst().name + ': ' + curInst().tuning.slice().reverse().map(m => noteName(m)).join(' ')); });
   $('#bpm').addEventListener('change', e => setBpm(+e.target.value));
   $('#tap').addEventListener('click', tap);
   bpb.addEventListener('change', e => setBpb(+e.target.value));
@@ -1621,11 +1700,16 @@ function initControls(){
   $('#rmBtn').addEventListener('click', removeSeg);
   $('#lenDn').addEventListener('click', () => changeLen(-1));
   $('#lenUp').addEventListener('click', () => changeLen(1));
-  $('#hearBtn').addEventListener('click', () => { const fr = voicingOf(selItem()); if (fr) strumNow(fr); });
-  $('#vPrev').addEventListener('click', () => stepVoicing(-1));
-  $('#vNext').addEventListener('click', () => stepVoicing(1));
+  const heard = () => finding ? finding.fr : voicingOf(selItem());
+  $('#hearBtn').addEventListener('click', () => { const fr = heard(); if (fr) strumNow(fr); });
   $('#vAuto').addEventListener('click', autoVoicing);
-  $('#invSel').addEventListener('change', e => { S.invFilter = e.target.value; save(); const it = selItem(), fr = voicingOf(it); if (it.c && S.invFilter !== 'any' && fr && invClass((toneAt(it.c, bassOf(curInst(), fr)?.m ?? 0) || {}).label || '') !== S.invFilter) stepVoicing(1); else renderEditor(); });
+  $('#findBtn').addEventListener('click', startFind);
+  $('#findDone').addEventListener('click', stopFind);
+  $('#findClear').addEventListener('click', () => { if (finding) { finding.fr = finding.fr.map(() => null); finding.pv = null; renderEditor(); } });
+  const fl = $('#findList');
+  fl.addEventListener('click', e => { const b = e.target.closest('.cand'); if (b && finding) applyFound(b.dataset.name); });
+  fl.addEventListener('pointerover', e => { const b = e.target.closest('.cand'); if (b && finding && finding.pv !== b.dataset.name) { finding.pv = b.dataset.name; renderEditor(); } });
+  fl.addEventListener('pointerleave', () => { if (finding && finding.pv) { finding.pv = null; renderEditor(); } });
   $('#lblSel').addEventListener('change', e => { S.labels = e.target.value; renderEditor(); save(); });
   $('#neckSel').addEventListener('change', e => { S.neck = e.target.value; renderEditor(); save(); });
   $('#ovSel').addEventListener('change', e => { S.overlay = e.target.value; syncControls(); renderEditor(); save(); });
@@ -1675,7 +1759,7 @@ function initControls(){
 }
 function onKey(e){
   const t = e.target, typing = (t.tagName === 'INPUT' && !['range', 'color', 'button'].includes(t.type)) || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA';
-  if (e.key === 'Escape') { closeMenu(); document.querySelectorAll('.overlay.show').forEach(o => o.classList.remove('show')); if (typing) t.blur(); return; }
+  if (e.key === 'Escape') { const open = menuOpen() || document.querySelector('.overlay.show'); closeMenu(); document.querySelectorAll('.overlay.show').forEach(o => o.classList.remove('show')); if (typing) t.blur(); else if (finding && !open) stopFind(); return; }
   if (typing) return;
   if (document.querySelector('.overlay.show')) return;
   const mod1 = e.ctrlKey || e.metaKey, k = e.key;
@@ -1703,11 +1787,10 @@ function onKey(e){
     case 'ArrowDown': e.preventDefault(); setBpm(S.bpm - (e.shiftKey ? 5 : 1)); break;
     case 'Enter': e.preventDefault(); $('#chordIn').focus(); $('#chordIn').select(); break;
     case 'Delete': case 'Backspace': e.preventDefault(); clearSym(); break;
-    case '[': stepVoicing(-1); break;
-    case ']': stepVoicing(1); break;
+    case '/': case '?': e.preventDefault(); startFind(); break;
     case 's': case 'S': split(); break;
     case 'x': case 'X': removeSeg(); break;
-    case 'h': case 'H': { const fr = voicingOf(selItem()); if (fr) strumNow(fr); break; }
+    case 'h': case 'H': { const fr = finding ? finding.fr : voicingOf(selItem()); if (fr) strumNow(fr); break; }
     case 'm': case 'M': S.metro = !S.metro; syncControls(); save(); break;
     case 't': case 'T': tap(); break;
   }

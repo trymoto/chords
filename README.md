@@ -12,7 +12,8 @@ A browser tool for getting chords, inversions and their colours under your finge
 - **Progressions**: set the number of bars and type a chord into each. Split a bar to fit several chords, down to eighth notes, and drag the line between them to change their lengths. An empty slot keeps the previous chord going
 - **Chord names** the way they're usually written: `C`, `Am7`, `F#m7b5`, `Bbmaj9`, `G7#9`, `E7b9`, `Dsus4`, `Cadd9`, `A6/9`, `Cdim7`, `C+`, `Cm(maj7)`, `D7alt`, `G/B`…
 - **The neck**: every chord tone along the whole neck in its own colour, labelled with its degree (R, 3, ♭7, 9…) or note name. The shape you play is ringed. Click a dot to play a string there; click again or click the string name to mute it
-- **Voicings and inversions**: ◀ ▶ step through playable shapes up the neck, and *Bass* limits them to root position or to the 1st, 2nd or 3rd inversion. New chords start close to the previous chord's shape, so the progression leads smoothly. Inversions follow the lowest-pitched note, so they come out right on a high-G ukulele too
+- **Find chord**: put notes on the neck and see which chords they make (`x32010` → C, `032010` → C/E, `0202` on a uke → Em7 or G6). Hover a name to recolour the neck by its degrees, then click it to drop the chord, with your exact shape, into the selected slot. When you edit a chord you also see what else its shape spells, for example Am7 = C6/A
+- **Voicings and inversions**: every chord tone is shown along the whole neck, so you pick the shape yourself and the line under it names the inversion. New chords start close to the previous chord's shape, so the progression leads smoothly. Inversions follow the lowest-pitched note, so they come out right on a high-G ukulele too
 - **Scales**: show the chord's own scale (Mixolydian over a 7, Dorian over a m7, Locrian over a m7♭5…) or a key's scale as faint dots behind the chord
 - **Colours**: root, 3rd and 5th, plus the colour notes (7th, 6th, 9th, 11th, 13th), each with its own colour. By default they're derived from the theme and change with it; set any of them yourself, or use a preset (Original, Spectrum, Triad focus)
 - **Play along**: metronome, count-in and tap tempo. The progression loops while the current chord and the next one show beside it. Optionally hear the chords strummed, strummed on every beat, or arpeggiated in eighths
@@ -29,11 +30,11 @@ A browser tool for getting chords, inversions and their colours under your finge
 | `Enter` | Edit the selected chord |
 | `Tab` | While typing: on to the next slot |
 | `←` / `→` | Previous / next chord |
-| `[` / `]` | Previous / next voicing |
 | `S` | Split the chord in two |
 | `X` | Remove the chord |
 | `Delete` | Clear the chord name |
 | `H` | Hear the voicing |
+| `/` | Find chord: name the notes on the neck |
 | `Home` | Go to bar 1 |
 | `↑` / `↓` | BPM ±1 (`Shift`: ±5) |
 | `M` | Metronome |
