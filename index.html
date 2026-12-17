@@ -729,11 +729,57 @@ function identify(inst, fr){
     const score = missing.length * 0.6 + i * 0.02 + (!lin || bass === r ? 0 : 0.5) +(pcs.size === 2 && suf !== '5' ? 1 : 0);
     if (!out.has(name) || out.get(name).score > score) out.set(name, {name, root: r, exact: !missing.length, missing, score});
   });
+  // anything else: spell it from each possible root as a triad (or sus / power chord) plus added notes
+  const common = out.size; let extra = 0;
+  for (const r of pcs) for (const sym of spellFrom(r, pcs)) {
+    if (common || extra >= 3) break;
+    const c = parseChord(sym);
+    if (!c || c.bad) continue;
+    const got = new Set(c.tones.map(t => tonePc(c, t)));
+    const missing = c.tones.filter(t => !pcs.has(tonePc(c, t))).map(t => t.label);
+    if ([...pcs].some(p => !got.has(p)) || missing.some(l => l !== '5')) continue;
+    const name = sym + (lin && bass !== r ? '/' + NICE[bass] : '');
+    const score = 2 + sym.length * 0.08 + missing.length * 0.6 + (!lin || bass === r ? 0 : 0.5);
+    if (!out.has(name)) { out.set(name, {name, root: r, exact: !missing.length, missing, score}); extra++; }
+    break;
+  }
   const res = [...out.values()].sort((a, b) => a.score - b.score).slice(0, 10);
   nameCache.set(key, res);
   return res;
 }
 
+/** Candidate spellings of the pitch classes `pcs` over root r, most conventional first; identify() keeps the first that parses back to exactly these notes. */
+function spellFrom(r, pcs){
+  const I = new Set([...pcs].map(p => mod(p - r, 12))), has = k => I.has(k);
+  const third = has(4) ? 4 : has(3) ? 3 : 0, used = new Set([0]);
+  let q = '', sev = '', five = has(7) ? 7 : 0;
+  if (third) used.add(third);
+  if (five) used.add(7);
+  if (third === 3 && !five && has(6)) {                       // diminished family
+    used.add(6);
+    if (has(9) && !has(10)) { q = 'dim7'; used.add(9); }
+    else if (has(10)) { q = 'm7b5'; used.add(10); }
+    else q = 'dim';
+  } else if (third === 4 && !five && has(8) && !has(7)) { q = 'aug'; used.add(8); }
+  else {
+    const sus = !third ? (has(5) ? 'sus4' : has(2) ? 'sus2' : '') : '';
+    if (sus) used.add(sus === 'sus4' ? 5 : 2);
+    const m = third === 3 ? 'm' : '';
+    if (has(11)) { sev = third === 3 ? 'm(maj7)' : 'maj7'; used.add(11); }
+    else if (has(10)) { sev = m + '7'; used.add(10); }
+    else if (has(9)) { sev = m + '6'; used.add(9); }
+    q = sev ? (sus ? sev + sus : sev) : m + sus;
+    if (!third && !sus) q = five && pcs.size === 2 ? '5' : sev + '(no3)';
+  }
+  const ALT = {1: 'b9', 2: '9', 3: '#9', 5: '11', 6: third && five ? '#11' : 'b5', 8: five ? 'b13' : '#5', 9: '13', 10: '7', 11: 'maj7'};
+  const adds = [...I].filter(k => !used.has(k)).sort((a, b) => a - b).map(k => ALT[k]);
+  const R = NICE[r];
+  if (!adds.length) return [R + q];
+  const plain = adds.join(''), addW = adds.map(a => 'add' + a);
+  const forms = [R + q + '(' + addW.join(',') + ')', R + q + addW.join(''), R + q + plain, R + q + '(' + adds.join(',') + ')', R + q + ' ' + addW.join(' ')];
+  // a seventh chord takes its tensions straight on (G7b9#11); a triad gets them as added notes (Gm(add#11))
+  return sev && !/no3/.test(q) ? [forms[2], forms[3], ...forms] : forms;
+}
 function pickAuto(list, ref, inst){
   // on guitar and bass start from the root in the bass
   // ukuleles (high or low G) keep their familiar shapes, whatever ends up in the bass
@@ -1065,7 +1111,7 @@ function renderEditor(){
   let sub = `Bar ${it.bar + 1} · ${fmtLen(it.len)} from beat ${b0 % 1 ? Math.floor(b0) + '&' : b0}`;
   if (finding) sub = `Finding a chord · pick a name below to put it, with this shape, in bar ${it.bar + 1}. Nothing changes until you do`;
   else if (it.bad) sub += ` · can't read “${esc(seg.sym.trim())}”. Try C, Am7, F#m7b5, Bbmaj9, G7#9, Dsus4, C/E`;
-  else if (!it.own && it.src) sub += ` · ${esc(it.src.sym.trim())} carries on from bar ${it.srcBar + 1}; shape changes apply there too`;
+  else if (!it.own && it.src) sub += ` · ${esc(it.src.sym.trim())} carries on from bar ${it.srcBar + 1}. Change the shape here to give this slot its own`;
   else if (!it.src) sub += ' · no chord yet. Type one, or use 🔍 Find chord to name a shape';
   $('#eSub').innerHTML = sub;
   $('#lenTxt').textContent = fmtLen(it.len);
@@ -1096,8 +1142,10 @@ function renderEditor(){
     } else iv = '<span>All strings muted</span>';
     // the same notes under another root: Am7 is also C6/A
     if (bs && !finding) {
-      const alt = identify(inst, fr).filter(x => x.exact && x.root !== c.root).slice(0, 3);
-      if (alt.length) iv += ` <span>· also reads as ${alt.map(x => '<b>' + esc(x.name) + '</b>').join(', ')}</span>`;
+      // with notes from outside the chord, say what the shape actually spells
+      const extra = sounding(inst, fr).some(x => !toneAt(c, x.m)), ids = identify(inst, fr);
+      const alt = (extra ? ids : ids.filter(x => x.exact && x.root !== c.root)).slice(0, 3);
+      if (alt.length) iv += ` <span>· ${extra ? 'your notes make' : 'also reads as'} ${alt.map(x => '<b>' + esc(x.name) + '</b>').join(', ')}</span>`;
     }
   }
   if (sc) iv += ` <span>· scale: ${noteName(sc.root, c ? c.flat : false)} ${SCALES[sc.id][0]}</span>`;
@@ -1119,7 +1167,9 @@ const curSeg = () => selItem().seg;
 function setVoicing(fr, hear = true){
   const it = selItem(); if (!it.src) return;
   remember();
-  it.src.v[curInst().id] = fr.slice();
+  // a slot that only carries an earlier chord gets its own copy, so the earlier one keeps its shape
+  if (!it.own) { it.seg.sym = it.src.sym; it.seg.v = {}; }
+  it.seg.v[curInst().id] = fr.slice();
   songChanged();
   if (hear && S.sound !== 'off') strumNow(fr);
 }
@@ -1161,9 +1211,8 @@ function neckClick(s, f){
   }
   const it = selItem(); if (!it.src) { toast('Type a chord name, or use 🔍 Find chord to name a shape'); return; }
   const inst = curInst(), fr = (voicingOf(it) || Array(inst.tuning.length).fill(null)).slice();
-  if (f === 'x') fr[s] = fr[s] === null || fr[s] === undefined ? (it.c && toneAt(it.c, inst.tuning[s]) ? 0 : null) : null;
+  if (f === 'x') fr[s] = fr[s] === null || fr[s] === undefined ? 0 : null;
   else fr[s] = fr[s] === f ? null : f;
-  if (f === 'x' && fr[s] === null && (voicingOf(it) || [])[s] === null) return;
   setVoicing(fr, false);
   if (fr[s] !== null && fr[s] !== undefined) pluckNow(inst.tuning[s] + fr[s]);
 }
