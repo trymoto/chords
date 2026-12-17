@@ -8,7 +8,7 @@ A browser tool for getting chords, inversions and their colours under your finge
 
 ## Features
 
-- **Instruments**: soprano, concert, tenor (high or low G), baritone and bass ukulele; guitar in standard, drop D and DADGAD; 4- and 5-string bass. Soprano ukulele is the default
+- **Instruments**: soprano (high or low G), concert, tenor (high or low G), baritone and bass ukulele; guitar in standard, drop D and DADGAD; 4- and 5-string bass. Soprano ukulele is the default
 - **Progressions**: set the number of bars and type a chord into each. Split a bar to fit several chords, down to eighth notes, and drag the line between them to change their lengths. An empty slot keeps the previous chord going
 - **Chord names** the way they're usually written: `C`, `Am7`, `F#m7b5`, `Bbmaj9`, `G7#9`, `E7b9`, `Dsus4`, `Cadd9`, `A6/9`, `Cdim7`, `C+`, `Cm(maj7)`, `D7alt`, `G/B`…
 - **The neck**: every chord tone along the whole neck in its own colour, labelled with its degree (R, 3, ♭7, 9…) or note name. The shape you play is ringed. Click a dot to play a string there; click again or click the string name to mute it

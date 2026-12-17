@@ -476,6 +476,7 @@ const appsMenu = () => [{head: 'Apps'}, ...APPS.map(a => ({label: `${a.id === AP
 const UKE_MARKS = [5, 7, 10, 12, 15], GTR_MARKS = [3, 5, 7, 9, 12, 15];
 const INSTS = [
   {id: 'uke-soprano',    group: 'Ukulele', name: 'Soprano ukulele',      tuning: [67, 60, 64, 69], frets: 12, marks: UKE_MARKS},
+  {id: 'uke-soprano-lowg', group: 'Ukulele', name: 'Soprano ukulele, low G', tuning: [55, 60, 64, 69], frets: 12, marks: UKE_MARKS},
   {id: 'uke-concert',    group: 'Ukulele', name: 'Concert ukulele',      tuning: [67, 60, 64, 69], frets: 15, marks: UKE_MARKS},
   {id: 'uke-tenor',      group: 'Ukulele', name: 'Tenor ukulele',        tuning: [67, 60, 64, 69], frets: 15, marks: UKE_MARKS},
   {id: 'uke-tenor-lowg', group: 'Ukulele', name: 'Tenor ukulele, low G', tuning: [55, 60, 64, 69], frets: 15, marks: UKE_MARKS},
@@ -734,8 +735,9 @@ function identify(inst, fr){
 }
 
 function pickAuto(list, ref, inst){
-  // on a linear tuning (guitar, bass, low-G uke) start from the root in the bass; on a high-G uke the familiar shapes often aren't
-  const lin = !!inst && inst.tuning.every((m, i, a) => !i || m > a[i - 1]), anyR = list.some(v => v.bass === 'R');
+  // on guitar and bass start from the root in the bass
+  // ukuleles (high or low G) keep their familiar shapes, whatever ends up in the bass
+  const lin = !!inst && (inst.group !== 'Ukulele' || !!inst.bass) && inst.tuning.every((m, i, a) => !i || m > a[i - 1]), anyR = list.some(v => v.bass === 'R');
   let best = null, bs = Infinity;
   for (const v of list) {
     const p = avgPos(v.frets), sc = v.score + (ref === null ? p * 0.35 : Math.abs(p - ref) * 0.55) + (lin && anyR && v.bass !== 'R' ? 0.9 : 0);
