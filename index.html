@@ -174,31 +174,35 @@ button.on{background:var(--on-bg);border-color:var(--accent);color:var(--accent)
 .counting .big{color:var(--arm)}
 
 /* layout */
-.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:start;margin-bottom:12px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:stretch;margin-bottom:12px}
 .main>.panel{margin-bottom:0;min-width:0}
-#editor{position:sticky;top:10px}
+/* both panels are as tall as the taller one; the chart itself stays in view next to a long progression */
+.ein{position:sticky;top:12px}
 
 /* progression */
 .phead{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
 .ttl{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
 .grid{display:grid;gap:6px;margin-top:10px}
-.cell{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:17px 3px 9px;overflow:hidden;min-height:84px;cursor:pointer}
-.cell .n{position:absolute;left:7px;top:2px;font-size:10px;color:var(--dim)}
-.cell .cp{position:absolute;right:7px;top:6px;display:flex;gap:3px}
+.cell{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 3px 11px;overflow:hidden;min-height:84px;cursor:pointer}
+.cell .cp{position:absolute;left:0;right:0;bottom:7px;display:none;justify-content:center;gap:4px}
+.playing-on .cell.cur .cp{display:flex}
 .cell .cp i{width:5px;height:5px;border-radius:50%;background:var(--pip)}
 .cell .cp i.on{background:var(--accent)}
-.cell .fill{position:absolute;left:0;bottom:0;height:4px;background:var(--accent);width:0}
-.cell.cur{border-color:var(--accent);background:var(--cur-bg)}
-.segs{display:flex;align-items:stretch;min-height:58px}
-.seg{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 3px 4px;border-radius:6px}
+.cell .fill{position:absolute;left:0;bottom:0;height:4px;background:var(--play);width:0}
+.playing-on .cell.cur{border-color:var(--play)}
+.segs{display:flex;align-items:stretch;min-height:66px}
+.seg{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:1px 2px 3px;border-radius:6px}
 .seg+.seg{border-left:1px dashed var(--line2);border-top-left-radius:0;border-bottom-left-radius:0}
 .seg .nm{font-weight:700;font-size:17px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seg.cont .nm{color:var(--dim);font-weight:500;font-size:13px;line-height:1.55}
 .seg.bad .nm{color:var(--rec);text-decoration:underline wavy}
-.seg svg{display:block;width:100%;max-width:100px;height:auto}
+.seg svg{display:block;width:100%;max-width:140px;height:auto}
 .seg.cont svg{opacity:.45}
-.seg:hover{background:var(--c-alt)}
+@media (hover:hover){.seg:hover{background:var(--c-alt)}}
 .seg.sel{background:var(--on-bg);box-shadow:inset 0 0 0 1.5px var(--accent)}
+/* a bar with one chord: the whole tile is the selection */
+.cell:not(.multi):has(.seg.sel){border-color:var(--accent);background:var(--on-bg)}
+.cell:not(.multi):has(.seg.sel) .seg.sel{background:none;box-shadow:none}
 .seg.now .nm{color:var(--accent)}
 .hdl{position:absolute;left:-6px;top:0;bottom:0;width:11px;cursor:ew-resize;z-index:2;touch-action:none}
 .hdl:hover::after,.hdl.drag::after{content:'';position:absolute;left:4px;top:3px;bottom:3px;width:3px;border-radius:2px;background:var(--accent)}
@@ -223,6 +227,9 @@ button.on{background:var(--on-bg);border-color:var(--accent);color:var(--accent)
 .chip{display:inline-flex;gap:6px;align-items:baseline;padding:3px 10px;border-radius:999px;background:var(--c);color:var(--ci);font-size:13px;border:1.5px solid var(--c)}
 .chip b{font-weight:800}
 .chip.miss{background:transparent;color:var(--c);border-style:dashed}
+/* size: how much the degree matters to the colour; dashed: not in the shape */
+.chip.lv-key{font-size:16px;padding:4px 13px}
+.chip.lv-low{font-size:11px;padding:2px 8px;opacity:.65}
 .inv{font-size:13px;margin:4px 0 2px;min-height:19px}
 .inv span{color:var(--dim)}
 .findbox{margin:8px 0 4px;padding:8px 10px 10px;border:1.5px dashed var(--accent);border-radius:10px;background:var(--cur-bg)}
@@ -266,43 +273,149 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--toast);color:var(--text);border:1px solid var(--line);box-shadow:0 6px 20px var(--shadow);padding:9px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:50}
 #toast.show{opacity:1}
 
-@media (max-width:1020px){.main{grid-template-columns:1fr}#editor{position:static}}
+/* tiles: add, move, ⋯ menu */
+.addcell{border:1.5px dashed var(--line2);background:transparent;border-radius:8px;min-height:84px;font-size:26px;font-weight:300;color:var(--dim);padding:0}
+.addcell:hover:not(:disabled){color:var(--accent);border-color:var(--accent)}
+.cell{-webkit-touch-callout:none}
+.seg .more{visibility:hidden;flex:1 1 0;min-width:0;overflow:hidden;padding:0;border:0;background:none;color:var(--accent);font-size:15px;line-height:20px;height:20px;align-self:center;font-weight:800;text-align:center}
+.seg.sel .more{visibility:visible}
+#ghost{position:fixed;z-index:70;pointer-events:none;background:var(--panel2);border:1.5px solid var(--accent);border-radius:8px;box-shadow:0 10px 26px var(--shadow);padding:6px 4px;opacity:.94;transform:translate(-50%,-85%) scale(1.06)}
+#ghost .more,#ghost .hdl{display:none!important}
+.seg.lifted{opacity:.3}
+.seg.swap{background:var(--on-bg);box-shadow:inset 0 0 0 2px var(--accent)}
+.grid.moving{cursor:grabbing}
+.cell.insL,.cell.insR,.addcell.insL{overflow:visible}
+.cell.insL::before,.cell.insR::after,.addcell.insL::before{content:'';position:absolute;top:0;bottom:0;width:4px;border-radius:2px;background:var(--accent);z-index:3}
+.addcell{position:relative}
+.cell.insL::before,.addcell.insL::before{left:-6px}
+.cell.insR::after{right:-6px}
+
+.hd{display:flex;align-items:baseline;width:100%;height:21px;padding:0 4px;line-height:21px!important}
+.hd .nm,.hd .st{line-height:21px;flex:none}
+.seg .st{margin-left:auto;font-weight:800;font-size:14px;color:var(--accent);white-space:nowrap}
+.multi .hd{padding:0 1px}
+.seg.cont .st{opacity:.55}
+.inv .stbig{font-size:17px;color:var(--accent)}
+.pk small{display:block;font-size:10px;font-weight:500;line-height:11px;color:var(--dim)}
+.pk .out{opacity:.6}
+/* tap-to-pick chord panel (phones) */
+#picker{display:none}
+.pk{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.pk button{padding:0;height:35px;font-weight:700;font-size:15px;white-space:nowrap}
+/* notes or steps as an octave of piano keys: every key is two columns wide, the black ones sit over the gaps */
+#pkR{grid-template-columns:repeat(14,1fr);gap:0;height:84px;--ivory:#ece5d6;--ebony:#232120}
+#pkR button{grid-row:1;height:100%;min-width:0;padding:0 0 6px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;overflow:hidden;line-height:1.1;
+  background:var(--ivory);color:#26221f;border:1px solid #8b8375;border-radius:0 0 7px 7px}
+#pkR button+button{margin-left:-1px}
+#pkR small{color:inherit;opacity:.7}
+#pkR .bk{z-index:1;height:58%;margin:0 9%!important;padding-bottom:4px;font-size:13px;background:var(--ebony);color:#f3eee4;border-color:#000;border-radius:0 0 5px 5px}
+#pkR .out{opacity:1;color:#8f8677}
+#pkR .bk.out{color:#a49c8f}
+#pkR button:hover{border-color:var(--accent)}
+#pkR .on,#pkR .bk.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+#pkQ{margin-top:7px}
+#pkQ button{font-weight:600;font-size:13px}
+.pkfoot{display:flex;gap:6px;margin-top:7px}
+.pkfoot input{flex:1 1 76px;width:76px;min-width:0;height:35px;font-size:16px;padding:0 8px}
+.pkfoot button{flex:1 1 auto;height:35px;padding:0 4px;font-size:13px;white-space:nowrap}
+/* desktop: the same choices drop down under the chord field while it has the focus */
+.dropping #picker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) auto;gap:10px;position:fixed;z-index:30;width:min(700px,calc(100vw - 16px));margin:0;padding:9px;border-color:var(--line2);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.dropping .pk{gap:4px}
+.dropping #pkR{height:104px}
+.dropping #pkQ{grid-template-columns:repeat(6,1fr);margin:0}
+.dropping #pkQ button{font-size:12.5px}
+.dropping #pkQ button{height:32px;min-width:0;overflow:hidden}
+.dropping .pkfoot{margin:0;align-items:stretch}
+.dropping .pkfoot button{height:auto;padding:0 10px}
+.dropping #pkIn,.dropping #pkNext,.dropping #pkDone{display:none}
+.dropping #pkQ .no{opacity:.3}
+
+@media (max-width:1020px){.main{grid-template-columns:1fr}.ein{position:static}}
 @media (max-width:720px){.big{font-size:32px}.mid{font-size:22px}}
-/* ---------- phones: the chord view docks to the bottom of the screen ---------- */
-@media (max-width:600px){
-  .wrap{padding:env(safe-area-inset-top) 10px 0 10px}
-  header{gap:8px;margin:8px 0}
-  header .t,h1{display:none}
-  .proj{flex:1 1 150px;min-width:0}
-  #projName{flex:1;width:auto;min-width:0;font-size:16px;padding:5px 4px}
-  .panel{padding:10px;border-radius:10px;margin-bottom:10px}
-  .row{gap:8px 12px}
-  .field{font-size:10px}
-  #transport .play,#transport .tostart{display:none}
-  .readout{gap:14px}
-  .bpips{height:28px;gap:5px}.bpips i{width:12px;height:12px}.bpips i.down{width:15px;height:15px}
-  .grid{gap:4px}
-  .cell{min-height:66px}
-  .seg .nm{font-size:15px}
-  #editor{position:sticky;bottom:0;top:auto;z-index:25;max-height:47vh;overflow-y:auto;margin:0 -10px;border-radius:14px 14px 0 0;border-bottom:0;
-    box-shadow:0 -10px 22px -12px var(--shadow);padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+/* ---------- phones: no playback, one fixed screen: progression + the chord's chart. Keep the query in step with PHONE in the script ---------- */
+@media (max-width:600px),(max-height:500px) and (max-width:960px){
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  .wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+  .main{display:contents}
+  #transport,.keys,.exportp,.hint,.phead,.instf,.esub,#nextBox,#palBtn,#themeBtn,h1,header .t,
+  .fhead .t,  #splitBtn,.lenbox,#rmBtn,#followBtn{display:none!important}
   .ph{display:inline-block}
-  .ehead{gap:6px}
-  #ePlay{padding:6px 12px;min-width:0;font-size:16px}
-  #chordIn{font-size:20px;width:104px;padding:2px 7px}
-  .etools{margin-left:0;gap:4px}
-  .etools>button{padding:5px 8px}
-  #lenTxt{min-width:54px}
-  .esub{display:none}
-  .vnav{margin:6px 0 2px;gap:6px}
-  .vnav>button{padding:5px 9px}
-  .tones{margin-top:6px}
-  #readout .ro:nth-child(n+3){display:none}
-  #metroVol,#soundVol{width:64px!important}
-  .keys{display:none}
-  #toast{bottom:calc(47vh + 12px)}
+  header{flex:none;flex-wrap:nowrap;gap:6px;margin:6px 10px}
+  header button{height:36px}
+  .proj{flex:1 1 0;min-width:0;gap:2px}
+  #projName{flex:1;width:0;min-width:0;font-size:16px;padding:5px 4px}
+  .hdr-right{gap:6px;margin:0}
+  .panel{padding:0;margin:0;border-radius:0;border:0;background:transparent}
+  .ton select{width:108px;height:36px;font-size:15px;font-weight:700}
+  #progPanel{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 10px 10px}
+  .grid{gap:7px;margin:0}
+  .cell{min-height:78px;padding:2px 1px}
+  .cell .cp,.cell .fill{display:none}
+  .addcell{min-height:78px}
+  .seg .nm{font-size:16px}
+  .picking header{display:none}
+  .picking .seg svg{display:none}
+  .picking .cell,.picking .addcell,.picking .segs{min-height:30px}
+  .picking #progPanel{padding-top:8px}
+  .picking #picker{display:block;flex:none;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line)}
+  .ein{display:contents}
+  #editor{flex:none;max-height:74dvh;overflow-y:auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 6px;align-content:start;align-items:center;
+    background:var(--panel);border-top:1px solid var(--line2);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+  #editor>.ein>*{grid-column:1/-1}
+  #editor>.ein>.ehead{grid-column:1}
+  #editor>.ein>.vnav{grid-column:2;margin:0;gap:6px;flex-wrap:nowrap;justify-content:flex-end}
+  .ehead,.etools{gap:6px;margin:0;flex-wrap:nowrap}
+  #chordIn{font-size:22px;width:116px;height:38px;padding:2px 8px}
+  .etools button,.vnav button{height:38px;padding:0 10px;white-space:nowrap}
+  .neckwrap{margin:6px -10px 0;padding:0 10px;overscroll-behavior-x:contain}
+  #neck svg{min-width:0}
+  .tones{margin:4px 0 2px;gap:4px;min-height:26px}
+  .chip{padding:2px 9px}
+  .chip.lv-key{font-size:15px;padding:2px 9px}
+  .chip.lv-low{padding:1px 6px;gap:4px}
+  .inv .stbig{font-size:15px}
+  .inv{font-size:12px;line-height:17px;height:34px;min-height:0;overflow-y:auto;margin:2px 0 0}
+  .eopts{display:none;margin-top:6px;padding-top:8px;gap:8px 12px}
+  /* find mode: the names take the top row's place, in one line that scrolls sideways, so the neck never moves */
+  #editor{grid-auto-rows:max-content}
+  .finding #editor>.ein>.ehead,.finding #editor>.ein>.vnav,.fhead b{display:none}
+  #findBox{order:-1;display:flex;align-items:center;gap:6px;height:38px;margin:0;padding:0;border:0;background:none;min-width:0}
+  #findList{order:-1;flex:1 1 0;min-width:0;height:38px;min-height:0;margin:0;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+  #findList::-webkit-scrollbar{display:none}
+  .fhead{flex:none;gap:6px}
+  .fhead button,.cand{height:38px;padding:0 12px;font-size:14px;white-space:nowrap}
+  .cand{flex:none;font-size:16px}
+  .finding #neck svg{outline:1.5px dashed var(--accent);outline-offset:-1px;border-radius:4px}
+  .show-opts .eopts{display:flex}
+  #menu button{padding:10px 12px;font-size:15px}
+  #toast{bottom:auto;top:calc(56px + env(safe-area-inset-top))}
 }
-@media print{#editor,#transport,header,.keys,.exportp{display:none}.main{display:block}}
+/* phone held sideways: progression left, chart right at full height */
+@media (max-height:500px) and (max-width:960px) and (orientation:landscape){
+  /* iOS insets both sides equally though the notch is on one: --sl / --sr drop to nothing on the free side (html.notch-l / .notch-r, set in the script) */
+  html{--il:env(safe-area-inset-left,0px);--ir:env(safe-area-inset-right,0px);--sl:var(--il);--sr:var(--ir)}
+  html.notch-l{--sr:0px}
+  html.notch-r{--sl:0px}
+  .wrap{display:grid;grid-template-columns:calc((100vw - var(--il) - var(--ir)) * .438) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding-left:var(--sl);padding-right:0}
+  header{grid-area:1/1;margin:6px 8px}
+  #projName{display:none}
+  #projBtn::before{content:'📁 '}
+  #projBtn{white-space:nowrap;padding:0 8px}
+  #menu button{padding:6px 12px;font-size:14px}
+  #toast{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:calc(env(safe-area-inset-left) + 10px);transform:none;max-width:40vw;font-size:13px}
+  #progPanel{grid-area:2/1;padding:2px 8px 10px}
+  .picking #picker{grid-area:3/1;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .pk{gap:4px}
+  #pkQ button,.pkfoot button,.pkfoot input{height:29px}
+  #pkR{height:70px}
+  #pkR button{padding-bottom:3px}
+  #pkQ,.pkfoot{margin-top:5px}
+  #editor{grid-area:1/2/4/3;max-height:none;border-top:0;border-left:1px solid var(--line2);padding:6px calc(10px + var(--sr)) calc(6px + env(safe-area-inset-bottom)) 10px}
+  /* the neck runs to the edge; buttons keep clear of the rounded corner */
+  html.notch-l #editor>.ein>.vnav,html.notch-l #findBox{padding-right:14px}
+  .neckwrap{margin-top:4px}
+}
+@media print{#editor,#picker,.addcell,#transport,header,.keys,.exportp{display:none}.main{display:block}}
 </style>
 </head>
 <body>
@@ -314,10 +427,12 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
       <input id="projName" type="text" maxlength="60" spellcheck="false" title="Project name (click to rename)">
       <button id="projBtn" title="Open, create, duplicate, export or import projects"><span class="t">Projects </span>▾</button>
     </div>
-    <label class="field"><span class="t">Instrument</span> <select id="instSel" title="Instrument and tuning"></select></label>
+    <label class="field ton" title="The home note (I). Chords then show their step: IV, V7, vi…"><span class="t">Tonic (I)</span> <select id="tonicSel"></select></label>
+    <label class="field instf"><span class="t">Instrument</span> <select id="instSel" title="Instrument and tuning"></select></label>
     <div class="hdr-right">
       <button id="palBtn" class="iconbtn" title="Note colours">🎨</button>
       <button id="themeBtn" class="iconbtn" title="Theme">🖥</button>
+      <button id="moreBtn" class="iconbtn ph" title="More">⋯</button>
     </div>
   </header>
 
@@ -355,13 +470,19 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
         <button id="clearChords" title="Remove every chord (undo with Ctrl+Z)">Clear</button>
       </div>
       <div class="grid" id="grid"></div>
-      <div class="hint">Click a chord to edit it, or just type a chord name (A–G starts one). <b>Split</b> puts two chords in one bar; drag the dashed line between them to change how long each lasts, in eighth notes. An empty slot keeps the previous chord going.</div>
+      <div class="hint">Click a chord to edit it, or just type a chord name (A–G starts one). <b>+</b> adds a bar. Drag a chord onto another to swap them, or between two bars to move it there; <b>⋯</b> has the rest. <b>Split</b> puts two chords in one bar; drag the dashed line between them to change how long each lasts, in eighth notes. An empty slot keeps the previous chord going.</div>
     </div>
 
-    <div class="panel" id="editor">
+    <div class="panel" id="picker">
+      <div class="pk" id="pkR"></div>
+      <div class="pk" id="pkQ"></div>
+      <div class="pkfoot"><input id="pkIn" type="text" placeholder="⌨ Type…" title="Type any chord name or step" maxlength="24" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" enterkeyhint="done"><button id="pkMode" title="Choose by note name or by step (I, ii, V…)">Steps</button><button id="pkNext" title="Add another bar and pick its chord">+ Next bar</button><button id="pkDone" class="primary">Done</button></div>
+    </div>
+
+    <div class="panel" id="editor"><div class="ein">
       <div class="ehead">
-        <button id="ePlay" class="play ph" title="Play / stop">▶</button>
-        <input id="chordIn" type="text" spellcheck="false" autocomplete="off" maxlength="24" title="Chord name: C, Am7, F#m7b5, Bbmaj9, G7#9, Dsus4, C/E… (Tab: next chord)">
+
+        <input id="chordIn" type="text" spellcheck="false" autocomplete="off" maxlength="24" title="Chord name: C, Am7, F#m7b5, Bbmaj9, G7#9, Dsus4, C/E… or, with a tonic set, a step: IV, vi7, V7/V (Tab: next chord)">
         <div class="etools">
           <button id="splitBtn" title="Split this chord in two (S)">Split</button>
           <span class="lenbox" title="How long this chord lasts. Takes from, or gives to, its neighbour in the bar"><button id="lenDn">−</button><span id="lenTxt"></span><button id="lenUp">+</button></span>
@@ -377,24 +498,24 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
       </div>
       <div class="neckwrap"><div id="neck"></div></div>
       <div id="findBox" class="findbox" style="display:none">
-        <div class="fhead"><b>These notes make</b><button id="findClear" title="Take every note off the neck">Clear neck</button><button id="findDone" title="Back to editing the chord (Esc)">Done</button></div>
+        <div class="fhead"><b>These notes make</b><button id="findClear" title="Take every note off the neck">Clear<span class="t"> neck</span></button><button id="findDone" title="Leave without changing the chord (Esc)">Close</button></div>
         <div id="findList" class="findlist"></div>
       </div>
       <div class="tones" id="tones"></div>
       <div class="inv" id="invTxt"></div>
       <div class="row eopts">
         <label class="field">Labels <select id="lblSel"><option value="degree">Degrees</option><option value="note">Notes</option><option value="none">None</option></select></label>
-        <label class="field">Neck <select id="neckSel"><option value="all">All chord tones</option><option value="voicing">Voicing only</option></select></label>
         <label class="field">Scale <select id="ovSel"><option value="none">Off</option><option value="chord">Chord scale</option><option value="key">Key</option></select></label>
         <span id="keyBox" class="field"><select id="keyRoot" title="Key"></select><select id="keyScale" title="Scale"></select></span>
         <button id="followBtn" title="While playing, show the chord that's sounding">Follow playback</button>
       </div>
     </div>
+    </div>
   </div>
 
   <div class="panel exportp">
     <div class="row">
-      <button id="exportPng" title="Download the progression with its chord shapes as an image">⤓ Export chart (PNG)</button>
+      <button id="exportPng" title="Download the progression as a vertical A4 page, in grayscale for printing or in colour">⤓ Export chart (A4)</button>
       <button id="exportJson" title="Download this project as a file you can import elsewhere">⤓ Export project</button>
       <button id="importJson" title="Open a project file exported from Chords">⤒ Import project</button>
       <span class="note" id="saveNote">Saved in this browser.</span>
@@ -406,8 +527,10 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
     <div class="kgrid">
       <div><span class="kk"><kbd>Space</kbd></span>Play / stop</div>
       <div><span class="kk"><kbd>A</kbd>–<kbd>G</kbd></span>Start typing a chord into the selected slot</div>
+      <div><span class="kk"><kbd>I</kbd><kbd>V</kbd></span>Start typing a step (once a tonic is set)</div>
       <div><span class="kk"><kbd>Enter</kbd></span>Edit the selected chord</div>
       <div><span class="kk"><kbd>Tab</kbd></span>While typing: on to the next slot</div>
+      <div><span class="kk"><kbd>↑</kbd><kbd>↓</kbd></span>While typing: go through the chord types</div>
       <div><span class="kk"><kbd>←</kbd><kbd>→</kbd></span>Previous / next chord</div>
       <div><span class="kk"><kbd>S</kbd></span>Split the chord in two</div>
       <div><span class="kk"><kbd>X</kbd></span>Remove the chord</div>
@@ -425,6 +548,7 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
     <div class="how">
       Every chord tone gets its own colour: the triad (root, 3rd, 5th) and the colour notes (7th, 6th, 9th, 11th, 13th). Faint dots show where the chord's notes sit along the whole neck; the ringed ones are the shape you play. Click a dot to play that string there, click it again (or the string name) to mute the string.
       <b>🔍 Find chord</b> works the other way round: put notes on the neck and it lists the chords they make. Pick one to put it, with that shape, into the selected slot.
+      Set the <b>Tonic (I)</b> to see each chord as a step: IV, V7, vi… You can type steps too (IV, ii7, bVII, V7/V) and they turn into the right chord. Capitals are major, lower case minor.
       Each new chord starts on a playable shape close to the previous one; <b>Auto</b> brings that back after you change it. The inversion is worked out from the lowest-pitched note, so on a high-G ukulele it isn't always the top string.
       Tempo, metre, chords and voicings are saved per project, in this browser. The colours and theme are shared by all your projects.
     </div>
@@ -795,9 +919,9 @@ function pickAuto(list, ref, inst){
 /* ---------------- settings & song ---------------- */
 // song.bars[i].segs = [{len (eighth notes), sym, v: {instrumentId: frets[]}}]; the lengths in a bar add up to 2 × beats per bar
 const DEF = {inst: 'uke-soprano', bpm: 90, bpb: 4, song: null, perRow: 4, metro: true, metroVol: 0.7, countIn: false, sound: 'chord', soundVol: 0.6,
-  overlay: 'chord', keyRoot: 0, keyScale: 'major', labels: 'degree', neck: 'all', follow: true, palette: {}};
+  overlay: 'chord', keyRoot: 0, keyScale: 'major', tonic: null, tonicMinor: false, labels: 'degree', follow: true, palette: {}};
 const LS_KEY = 'chords.v1';
-const PROJ_KEYS = ['inst', 'bpm', 'bpb', 'song', 'perRow', 'metro', 'countIn', 'sound', 'overlay', 'keyRoot', 'keyScale'];
+const PROJ_KEYS = ['inst', 'bpm', 'bpb', 'song', 'perRow', 'metro', 'countIn', 'sound', 'overlay', 'keyRoot', 'keyScale', 'tonic', 'tonicMinor'];
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch (e) { S = Object.assign({}, DEF); }
 const newPid = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -829,6 +953,8 @@ function ensureSong(){
   S.song.bars = S.song.bars.slice(0, 64).map(b => normalizeBar(b, barE()));
   if (!S.palette || typeof S.palette !== 'object') S.palette = {};
   if (!SCALES[S.keyScale]) S.keyScale = 'major';
+  if (!Number.isInteger(S.tonic) || S.tonic < 0 || S.tonic > 11) S.tonic = null;
+  S.tonicMinor = !!S.tonicMinor;
 }
 ensureSong();
 
@@ -877,13 +1003,83 @@ function ensureVoicings(){
 }
 const voicingOf = it => it && it.src ? it.src.v[curInst().id] || null : null;
 
+/* ---------------- steps: chords relative to the tonic ---------------- */
+// Numerals count from the tonic's major scale whatever the mode, so Ab is ♭VI in C major and in C minor alike.
+const STEPS = ['I', 'bII', 'II', 'bIII', 'III', 'IV', '#IV', 'V', 'bVI', 'VI', 'bVII', 'VII'];
+const STEP_NAMES = ['tonic', '', 'supertonic', 'mediant', 'mediant', 'subdominant', '', 'dominant', 'submediant', 'submediant', 'subtonic', 'leading tone'];
+// the triad each step has in the key; steps outside it are major
+const STEP_TRIADS = {major: {0: '', 2: 'm', 4: 'm', 5: '', 7: '', 9: 'm', 11: 'dim'}, minor: {0: 'm', 2: 'dim', 3: '', 5: 'm', 7: 'm', 8: '', 10: ''}};
+const hasTonic = () => S.tonic !== null && S.tonic !== undefined;
+const nice = s => s.replace(/b/g, '♭').replace(/#/g, '♯');
+const triadAt = d => STEP_TRIADS[S.tonicMinor ? 'minor' : 'major'][d];
+const keyName = () => nice(NICE[S.tonic]) + (S.tonicMinor ? ' minor' : ' major');
+/** Numeral for a chord. short: just the numeral with its °, ø or +; full: with 7ths, extensions and the bass as a scale degree. */
+function stepOf(sym, full){
+  if (!hasTonic()) return '';
+  const c = parseChord(sym);
+  if (!c || c.bad) return '';
+  const m = /^\s*[A-Ga-g][#b♯♭]?(.*?)(?:\/[A-Ga-g][#b♯♭]?)?\s*$/.exec(sym), n = STEPS[mod(c.root - S.tonic, 12)];
+  let q = m ? m[1] : '', mark = '';
+  const minor = c.q.third === 3;
+  if (minor && c.q.fifth === 6) {
+    mark = c.q.sev === 10 ? 'ø' : '°';
+    q = q.replace(/^(dim|°|o|ø|h)/, '').replace(/^(min|mi|m(?!aj)|-)/, '').replace(/\(?b5\)?/, '');
+    if (mark === 'ø' && !/^\d/.test(q)) q = '7' + q;
+  } else if (minor) q = q.replace(/^(min|mi|m(?!aj)|-)/, '');
+  else if (/^(aug|\+(?!\d))/.test(q)) { mark = '+'; q = q.replace(/^(aug|\+)/, ''); }
+  else if (/^(maj|Maj|M)$/.test(q)) q = '';
+  const num = nice(minor ? n.replace(/[IV]+/, x => x.toLowerCase()) : n) + mark;
+  if (!full) return num;
+  const DEG = ['1', 'b2', '2', 'b3', '3', '4', '#4', '5', 'b6', '6', 'b7', '7'];
+  return num + nice(q) + (c.bass !== null && c.bass !== c.root ? '/' + nice(DEG[mod(c.bass - S.tonic, 12)]) : '');
+}
+const STEP_RE = /^\s*([b#♭♯]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(?![IViv])(.*?)\s*$/;
+/** Note `semi` above pitch class `root`, spelled as its scale degree (the III of E is G#, not Ab). */
+function spellStep(root, rootName, deg, semi){
+  const L = 'CDEFGAB', letter = L[(L.indexOf(rootName[0]) + deg) % 7], pc = mod(root + semi, 12), acc = mod(pc - LETTER[letter] + 6, 12) - 6;
+  const s = letter + (acc > 0 ? '#' : 'b').repeat(Math.abs(acc));
+  return Math.abs(acc) > 1 || /^(E#|B#|Cb|Fb)$/.test(s) ? NICE[pc] : s;
+}
+/** "ii7" → "Dm7", "bVII" → "Bb", "V7/V" → "D7", "I/3" → "C/E"; null if it isn't a step or there is no tonic. */
+function stepToSym(text, root = S.tonic, rootName = hasTonic() ? NICE[S.tonic] : ''){
+  const m = STEP_RE.exec(text);
+  if (!m || root === null || root === undefined) return null;
+  const DEG = {I: 0, II: 1, III: 2, IV: 3, V: 4, VI: 5, VII: 6}, SEMI = [0, 2, 4, 5, 7, 9, 11], acc = a => /[b♭]/.test(a) ? -1 : a ? 1 : 0;
+  let q = m[3], tail = '';
+  const sec = /\/\s*([b#♭♯]?[IViv]+)$/.exec(q);
+  if (sec) {                                   // a secondary chord: V7/V is the dominant of the dominant
+    const t = stepToSym(sec[1], root, rootName);
+    if (!t) return null;
+    const n = /^[A-G][#b]?/.exec(t)[0];
+    return stepToSym(m[1] + m[2] + q.slice(0, sec.index), pcOfNote(n[0], n.slice(1)), n);
+  }
+  const b = /\/([b#♭♯]?)([1-7])$/.exec(q);
+  if (b && !(b[2] === '6' && /\d$/.test(q.slice(0, b.index)))) { tail = '/' + spellStep(root, rootName, b[2] - 1, SEMI[b[2] - 1] + acc(b[1])); q = q.slice(0, b.index); }
+  q = q.trim().replace(/♭/g, 'b').replace(/♯/g, '#').replace(/^(°|o(?![a-z]))/, 'dim').replace(/^(ø|h)7?/, 'm7b5');
+  if (m[2] === m[2].toLowerCase() && !/^(m(?!aj)|-|dim|°|o|ø|h|aug|\+)|sus/.test(q)) q = 'm' + (/^(maj|M|Δ)/.test(q) ? '(maj7)' + q.replace(/^(maj|M|Δ)7?/, '') : q);
+  const d = DEG[m[2].toUpperCase()];
+  return spellStep(root, rootName, d, SEMI[d] + acc(m[1])) + q + tail;
+}
+function setTonic(t, minor){
+  remember();
+  S.tonic = t; S.tonicMinor = !!minor;
+  if (t !== null) { S.keyRoot = t; S.keyScale = minor ? 'minor' : 'major'; }   // the Key scale on the neck follows
+  syncControls(); renderGrid(); renderEditor(); save();
+}
+/** Steps were asked for without a tonic: take the first chord's root. */
+function guessTonic(){
+  const it = flat().find(x => x.own), c = it && it.c;
+  setTonic(c ? c.root : 0, !!c && c.q.third === 3 && c.q.fifth !== 6);
+  toast(`Tonic set to ${keyName()}. Change it at the top`);
+}
+
 /* ---------------- history ---------------- */
 let hist = [], redoSt = [];
-const snap = () => JSON.stringify({bars: S.song.bars, bpb: S.bpb});
+const snap = () => JSON.stringify({bars: S.song.bars, bpb: S.bpb, tonic: S.tonic, tonicMinor: S.tonicMinor, keyRoot: S.keyRoot, keyScale: S.keyScale});
 function remember(pre = snap()){ hist.push(pre); if (hist.length > 300) hist.shift(); redoSt = []; }
 function restoreSnap(js){
   const o = JSON.parse(js);
-  S.bpb = o.bpb; S.song.bars = o.bars;
+  S.bpb = o.bpb; S.song.bars = o.bars; S.tonic = o.tonic; S.tonicMinor = o.tonicMinor; S.keyRoot = o.keyRoot; S.keyScale = o.keyScale;
   songChanged(true);
 }
 function undo(){ if (!hist.length) { toast('Nothing to undo'); return; } redoSt.push(snap()); restoreSnap(hist.pop()); }
@@ -978,6 +1174,25 @@ function miniParts(inst, c, fr, col = cssCol, ink = 'var(--dim)', line = 'var(--
 }
 const miniSVG = (inst, c, fr) => { const p = miniParts(inst, c, fr); return `<svg viewBox="0 0 ${p.W} ${p.H}" xmlns="http://www.w3.org/2000/svg">${p.body}</svg>`; };
 
+/** Chart for a progression tile: drawn to fill it. `narrow` is for bars shared by several chords: taller, and only as many frets as the shape needs. */
+function tileSVG(inst, c, fr, narrow){
+  const n = inst.tuning.length, fretted = fr.filter(f => f > 0);
+  const mx = fretted.length ? Math.max(...fretted) : 0, mn = fretted.length ? Math.min(...fretted) : 0;
+  const lo = mx <= 4 ? 1 : mn, nf = Math.max(narrow ? 3 : 4, mx - lo + 1);
+  const SW = narrow ? 13 : 17, RH = (narrow ? 60 : 42) / Math.max(3, n - 1), r = Math.min(SW * .42, RH * .47, 6), T = r + 1;
+  const x0 = lo > 1 ? 20 : 12, W = x0 + nf * SW + 1.5, H = T * 2 + RH * (n - 1), y = s => T + RH * (n - 1 - s), ox = x0 - r - 1.5;
+  let o = '';
+  for (let s = 0; s < n; s++) o += `<path d="M${x0} ${y(s)}H${x0 + nf * SW}" stroke="var(--line2)"/>`;
+  for (let k = 0; k <= nf; k++) o += `<path d="M${x0 + k * SW} ${T}V${H - T}" stroke="var(--${k || lo > 1 ? 'line2' : 'dim'})" stroke-width="${k || lo > 1 ? 1 : 3}"/>`;
+  if (lo > 1) o += `<text x="0" y="${H / 2}" font-size="11" font-weight="700" fill="var(--text)" dominant-baseline="central">${lo}</text>`;
+  fr.forEach((f, s) => {
+    if (f === null || f === undefined) { o += `<path d="M${ox - 2.5} ${y(s) - 2.5}l5 5m0 -5l-5 5" stroke="var(--dim)" stroke-width="1.4"/>`; return; }
+    const t = c ? toneAt(c, inst.tuning[s] + f) : null, cl = cssCol(t ? t.role : 'other');
+    o += f ? `<circle cx="${x0 + (f - lo + .5) * SW}" cy="${y(s)}" r="${r}" fill="${cl}"/>` : `<circle cx="${ox}" cy="${y(s)}" r="${Math.min(r - 1, 4)}" fill="none" stroke="${cl}" stroke-width="2"/>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;
+}
+
 const FW = [0]; for (let k = 1; k <= 24; k++) FW.push(64 * Math.pow(0.955, k - 1));   // fret widths shrink up the neck, a little
 function neckSVG(inst, c, fr, sc){
   const tun = inst.tuning, n = tun.length, F = inst.frets;
@@ -1014,7 +1229,7 @@ function neckSVG(inst, c, fr, sc){
   for (let s = 0; s < n; s++) {
     for (let f = 0; f <= F; f++) {
       const pc = mod(tun[s] + f, 12), on = !!fr && fr[s] === f, t = c ? toneAt(c, pc) : null, x = cx(f), y = ry(s);
-      if (t && (S.neck === 'all' || on)) o += dot(x, y, t.role, label(t, pc), on);
+      if (t) o += dot(x, y, t.role, label(t, pc), on);
       else if (on) o += dot(x, y, 'other', c ? label(null, pc) : '', true);
       else if (sc && sc.set.has(pc)) o += `<circle cx="${x}" cy="${y}" r="4" fill="var(--r-scale)"/>`;
     }
@@ -1038,25 +1253,41 @@ function selItem(){
 }
 function renderGrid(){
   const g = $('#grid'), inst = curInst(), E = barE();
-  g.style.gridTemplateColumns = `repeat(${S.perRow}, minmax(0,1fr))`;
+  const cols = !isPhone() ? S.perRow : LAND.matches ? 3 : Math.min(4, S.perRow);
+  g.style.gridTemplateColumns = `repeat(${cols}, minmax(0,1fr))`;
   const items = flat(), cur = selItem();
   let h = '';
   S.song.bars.forEach((b, bi) => {
-    h += `<div class="cell" data-bar="${bi}"><div class="n">${bi + 1}</div><div class="cp">${'<i></i>'.repeat(S.bpb)}</div><div class="segs">`;
+    h += `<div class="cell${b.segs.length > 1 ? " multi" : ""}"${b.segs.length > 2 && cols > 1 ? " style=\"grid-column:span 2\"" : ""} data-bar="${bi}"><div class="cp">${'<i></i>'.repeat(S.bpb)}</div><div class="segs">`;
     b.segs.forEach((sg, si) => {
       const it = items.find(x => x.bar === bi && x.si === si);
       const cls = ['seg', it.own ? '' : 'cont', it.bad ? 'bad' : '', it === cur ? 'sel' : ''].join(' ');
       const name = it.own || it.bad ? esc(sg.sym.trim()) : it.src ? esc(it.src.sym.trim()) : '·';
       const fr = voicingOf(it);
-      h += `<div class="${cls}" data-seg="${si}" style="flex-grow:${sg.len}" title="${sg.len} eighth${sg.len > 1 ? 's' : ''}${it.own || it.bad ? '' : it.src ? ' · ' + esc(it.src.sym.trim()) + ' continues' : ''}">${si ? '<i class="hdl" title="Drag to change the lengths"></i>' : ''}<div class="nm">${name}</div>${fr && it.c && (it.own || si === 0) ? miniSVG(inst, it.c, fr) : ''}</div>`;
+      h += `<div class="${cls}" data-seg="${si}" style="flex-grow:${sg.len}" title="${sg.len} eighth${sg.len > 1 ? 's' : ''}${it.own || it.bad ? '' : it.src ? ' · ' + esc(it.src.sym.trim()) + ' continues' : ''}">${si ? '<i class="hdl" title="Drag to change the lengths"></i>' : ''}<div class="hd"><div class="nm">${name}</div><button class="more" tabindex="-1" title="Insert, split, duplicate, remove…">⋯</button>${hasTonic() && it.src ? `<div class="st">${stepOf(it.src.sym)}</div>` : ""}</div>${fr && it.c && (it.own || si === 0) ? tileSVG(inst, it.c, fr, b.segs.length > 1) : ''}</div>`;
     });
     h += `</div><div class="fill"></div></div>`;
   });
-  g.innerHTML = h;
+  g.innerHTML = h + `<button class="addcell" id="addBar" title="Add a bar"${nBars() >= 64 ? " disabled" : ""}>+</button>`;
+  fitHeads();
   cellEls = [...g.querySelectorAll('.cell')].map(el => ({el, fill: el.querySelector('.fill'), pips: [...el.querySelectorAll('.cp i')]}));
   segEls = cellEls.map(c => [...c.el.querySelectorAll('.seg')]);
   nowEl = null; lastBar = -2;
   $('#dBars').textContent = '/ ' + nBars();
+}
+/** Name left, step right, always on one row: shrink both just enough when they don't fit. */
+function fitHeads(){
+  const jobs = [...document.querySelectorAll('#grid .hd')].map(h => {
+    const nm = h.querySelector('.nm'), st = h.querySelector('.st');
+    nm.style.fontSize = ''; if (st) st.style.fontSize = '';
+    return {h, nm, st};
+  });
+  for (const j of jobs) {              // measure everything first, then write
+    const cs = getComputedStyle(j.h), room = j.h.clientWidth - parseFloat(cs.paddingLeft) * 2;
+    j.k = Math.max(.6, Math.min(1, room / (j.nm.scrollWidth + 1 + (j.st ? j.st.offsetWidth + 3 : 0))));
+    j.a = parseFloat(getComputedStyle(j.nm).fontSize); j.b = j.st ? parseFloat(getComputedStyle(j.st).fontSize) : 0;
+  }
+  for (const j of jobs) if (j.k < 1) { j.nm.style.fontSize = j.a * j.k + 'px'; if (j.st) j.st.style.fontSize = j.b * j.k + 'px'; }
 }
 function markSel(){
   document.querySelectorAll('#grid .seg.sel').forEach(e => e.classList.remove('sel'));
@@ -1071,7 +1302,7 @@ function selectSeg(bar, si, user){
     if (playing) reanchor(b); else cueE = b;
     lastBar = -2;
     const e = segEls[bar] && segEls[bar][si];
-    if (e && e.scrollIntoView && !isPhone()) e.scrollIntoView({block: 'nearest'});
+    if (e && e.scrollIntoView) e.scrollIntoView({block: 'nearest'});
   }
 }
 function stepSel(d){
@@ -1079,10 +1310,23 @@ function stepSel(d){
   const it = f[mod(i + d, f.length)];
   selectSeg(it.bar, it.si, true);
 }
-const isPhone = () => matchMedia('(max-width:600px)').matches;
+const PHONE = matchMedia('(max-width:600px),(max-height:500px) and (max-width:960px)'), LAND = matchMedia('(orientation:landscape)');
+const isPhone = () => PHONE.matches;
 
 /* ---------------- editor ---------------- */
 const fmtLen = len => { const b = len / 2; return (b === Math.floor(b) ? b : (Math.floor(b) ? Math.floor(b) : '') + '½') + ' beat' + (b === 1 ? '' : 's'); };
+/** How much a tone matters to the chord's colour: 'key' (3rd or sus note, 6th/7th, altered 5th, the top or altered extensions), 'mid' (root, or a tone named as the bass), 'low' (plain 5th, extensions in between). */
+function toneRank(c, t){
+  const EXT = ['ninth', 'eleventh', 'thirteenth'], ext = c.tones.filter(x => EXT.includes(x.role)), third = c.tones.some(x => x.role === 'third');
+  if (t.role === 'root') return 'mid';
+  if (t.role === 'third' || t.role === 'seventh' || t.role === 'sixth') return 'key';
+  if (t.role === 'fifth' && (t.label !== '5' || (!third && !ext.length))) return 'key';     // C5 is nothing but its 5th
+  if (EXT.includes(t.role)) {
+    const n = x => +x.label.replace(/\D/g, '');
+    if (/[b#]/.test(t.label) || n(t) === Math.max(...ext.map(n)) || (!third && n(t) < 7)) return 'key';
+  }
+  return tonePc(c, t) === c.bass ? 'mid' : 'low';
+}
 function renderEditor(){
   const it = selItem(), inst = curInst(), seg = it.seg, bar = S.song.bars[it.bar];
   const ci = $('#chordIn');
@@ -1100,13 +1344,15 @@ function renderEditor(){
     if (finding.lk === lk) document.querySelectorAll('#findList .cand').forEach(b => b.classList.toggle('on', !!shown && b.dataset.name === shown.name));
     else {
       finding.lk = lk;
-      $('#findList').innerHTML = n < 2 ? '<span class="note">Click the neck to place at least two notes, one per string. Click a string name to mute it.</span>'
-      : !cands.length ? '<span class="note">No common chord is made of exactly these notes. Try moving or muting one.</span>'
+      $('#findList').scrollLeft = 0;
+      $('#findList').innerHTML = n < 2 ? isPhone() ? '<span class="note">Tap at least two notes</span>' : '<span class="note">Click the neck to place at least two notes, one per string. Click a string name to mute it.</span>'
+      : !cands.length ? '<span class="note">No chord name fits these notes</span>'
       : cands.map(x => `<button class="cand${x === shown ? ' on' : ''}" data-name="${esc(x.name)}" title="${x.exact ? 'Every note of the chord is here' : 'Every note but the ' + x.missing.join(' and ')}. Click to put it in bar ${it.bar + 1}">${esc(x.name)}${x.exact ? '' : '<small>no ' + x.missing.join(', ') + '</small>'}</button>`).join('');
     }
   }
   $('#findBox').style.display = finding ? '' : 'none';
   $('#findBtn').classList.toggle('on', !!finding);
+  $('#app').classList.toggle('finding', !!finding);
   const E = barE(), b0 = (it.start - it.bar * E) / 2 + 1;
   let sub = `Bar ${it.bar + 1} · ${fmtLen(it.len)} from beat ${b0 % 1 ? Math.floor(b0) + '&' : b0}`;
   if (finding) sub = `Finding a chord · pick a name below to put it, with this shape, in bar ${it.bar + 1}. Nothing changes until you do`;
@@ -1117,7 +1363,10 @@ function renderEditor(){
   $('#lenTxt').textContent = fmtLen(it.len);
   $('#lenDn').disabled = $('#lenUp').disabled = bar.segs.length < 2;
   $('#splitBtn').disabled = it.len < 2;
+  const nw = $('.neckwrap'), nx = nw.scrollLeft;
   $('#neck').innerHTML = neckSVG(inst, c, fr, sc);
+  fitNeck(it, fr, nx);
+  if (picking() || dropping()) renderPicker();
   // voicings
   const all = c && !finding ? voicingsFor(inst, it.src.sym) : [];
   $('#vAuto').disabled = !!finding || !c || !all.length;
@@ -1128,7 +1377,9 @@ function renderEditor(){
     const have = new Set(fr ? sounding(inst, fr).map(x => mod(x.m, 12)) : []);
     for (const t of c.tones) {
       const pc = tonePc(c, t);
-      th += `<span class="chip${have.has(pc) ? '' : ' miss'}" style="--c:var(--r-${t.role});--ci:var(--r-${t.role}-ink)" title="${have.has(pc) ? 'In this shape' : 'Not in this shape'}"><b>${t.label}</b>${t.name}</span>`;
+      const rk = toneRank(c, t), inIt = have.has(pc);
+      const tip = (inIt ? "In this shape" : "Not in this shape") + {key: inIt ? ": carries the colour" : ": it carries the colour, so worth adding", mid: "", low: inIt ? ": the first to drop if you need a string" : ": fine to leave out"}[rk];
+      th += `<span class="chip lv-${rk}${inIt ? "" : " miss"}" style="--c:var(--r-${t.role});--ci:var(--r-${t.role}-ink)" title="${tip}"><b>${t.label}</b>${t.name}</span>`;
     }
   }
   $('#tones').innerHTML = th;
@@ -1149,6 +1400,8 @@ function renderEditor(){
     }
   }
   if (sc) iv += ` <span>· scale: ${noteName(sc.root, c ? c.flat : false)} ${SCALES[sc.id][0]}</span>`;
+  const stSym = finding ? (c ? (cands.find(x => x.name === finding.pv) || cands[0]).name : '') : it.src ? it.src.sym : '', st = c && stSym ? stepOf(stSym, true) : '';
+  if (st) { const nm = STEP_NAMES[mod(c.root - S.tonic, 12)]; iv = `<b class="stbig">${esc(st)}</b> <span>${nm ? nm + ' ' : ''}in ${keyName()} · </span>` + iv; }
   $('#invTxt').innerHTML = iv;
 }
 function drawAll(){ ensureVoicings(); renderGrid(); renderEditor(); }
@@ -1187,6 +1440,7 @@ let finding = null;   // {fr: frets on the neck, pv: name being hovered}
 function startFind(){
   if (finding) { stopFind(); return; }
   const inst = curInst(), fr = voicingOf(selItem());
+  closePicker();
   finding = {fr: fr && fr.length === inst.tuning.length ? fr.slice() : Array(inst.tuning.length).fill(null), pv: null};
   renderEditor();
 }
@@ -1262,10 +1516,31 @@ function setBpb(v){
   buildPips();
   songChanged(true);
 }
+/** Move a segment's shapes by d frets, on every instrument it has one for. Where the shape would run off the neck (an open string can't go lower)
+ *  take the playable shape nearest to it. The shape it started from is remembered, so going down and back up brings it back. */
+function slideShapes(g, sym, d){
+  const v = {}, tr = {};
+  for (const [id, fr] of Object.entries(g.v)) {
+    const inst = INSTS.find(i => i.id === id);
+    if (!inst || !Array.isArray(fr) || fr.length !== inst.tuning.length) continue;
+    const was = g.tr && g.tr[id], o = was && was.got === vkey(fr) ? {fr: was.fr, off: was.off + d} : {fr: fr.slice(), off: d};
+    const want = o.fr.map(f => f === null || f === undefined ? null : f + o.off), on = want.filter(f => f !== null);
+    let got = want;
+    if (on.some(f => f < 0 || f > inst.frets)) {
+      const far = x => x.frets.reduce((a, f, s) => a + (f === null || f === undefined ? (want[s] === null ? 0 : 4) : want[s] === null ? 4 : Math.abs(f - want[s])), 0) + x.score * .1;
+      got = voicingsFor(inst, sym).reduce((b, x) => !b || far(x) < far(b) ? x : b, null);
+      if (!got) continue;               // nothing playable: leave it to the automatic pick
+      got = got.frets.slice();
+    }
+    v[id] = got; tr[id] = {...o, got: vkey(got)};
+  }
+  g.v = v; g.tr = tr;
+}
 function transpose(d){
   remember();
-  for (const b of S.song.bars) for (const g of b.segs) if (g.sym.trim() && parseChord(g.sym) && !parseChord(g.sym).bad) { g.sym = transposeSym(g.sym, d); g.v = {}; }
-  if (S.overlay === 'key') S.keyRoot = mod(S.keyRoot + d, 12);
+  for (const b of S.song.bars) for (const g of b.segs) if (g.sym.trim() && parseChord(g.sym) && !parseChord(g.sym).bad) { g.sym = transposeSym(g.sym, d); slideShapes(g, g.sym, d); }
+  if (S.overlay === 'key' || hasTonic()) S.keyRoot = mod(S.keyRoot + d, 12);
+  if (hasTonic()) S.tonic = mod(S.tonic + d, 12);
   syncControls();
   songChanged();
   toast(`Transposed ${d > 0 ? 'up' : 'down'} a semitone`);
@@ -1273,6 +1548,290 @@ function transpose(d){
 let clip = null;
 function copyChord(){ const it = selItem(); if (!it.src) return; clip = {sym: it.src.sym, v: JSON.parse(JSON.stringify(it.src.v))}; toast(`Copied ${it.src.sym.trim()}`); }
 function pasteChord(){ if (!clip) return; const it = selItem(); remember(); it.seg.sym = clip.sym; it.seg.v = JSON.parse(JSON.stringify(clip.v)); songChanged(); }
+
+/* ---------------- arranging: add, move, swap, remove ---------------- */
+const cloneV = v => JSON.parse(JSON.stringify(v));
+/** Change the order of things without changing what any slot plays: a slot that was holding an earlier chord gets its own copy if that chord is no longer the one before it. */
+function rearrange(fn){
+  remember();
+  const held = new Map(flat().filter(i => !i.own && !i.bad && i.src).map(i => [i.seg, {src: i.src, sym: i.src.sym, v: cloneV(i.src.v)}]));
+  fn();
+  flatC = null;
+  const alias = new Map();
+  for (let i = 0; i < flat().length; i++) {
+    const it = flat()[i], h = held.get(it.seg);
+    if (!h || it.src === h.src || (it.src && alias.get(h.src) === it.src)) continue;
+    it.seg.sym = h.sym; it.seg.v = h.v; alias.set(h.src, it.seg); flatC = null;
+  }
+}
+function selectObj(seg){ S.song.bars.forEach((b, bi) => b.segs.forEach((g, si) => { if (g === seg) sel = {bar: bi, seg: si}; })); }
+function finishMove(seg){
+  if (seg) selectObj(seg);
+  songChanged(true);
+  const e = segEls[sel.bar] && segEls[sel.bar][sel.seg]; if (e) e.scrollIntoView({block: 'nearest'});
+}
+/** Put a new bar at index `at` (default: the end) and start choosing its chord. */
+function addBar(at = nBars()){
+  if (nBars() >= 64) { toast('64 bars is the most a progression can have'); return; }
+  const seg = newSeg(barE());
+  finding = null;
+  rearrange(() => S.song.bars.splice(at, 0, {segs: [seg]}));
+  finishMove(seg);
+  enterChord();
+  $('#grid').querySelectorAll('.cell')[sel.bar].scrollIntoView({block: 'nearest'});
+}
+function duplicateSel(){
+  if (nBars() >= 64) return;
+  const it = selItem(), seg = newSeg(barE(), it.src ? it.src.sym : '');
+  if (it.src) seg.v = cloneV(it.src.v);
+  rearrange(() => S.song.bars.splice(it.bar + 1, 0, {segs: [seg]}));
+  finishMove(seg);
+}
+/** Take a slot out of its bar; its neighbour gets the time. The last one takes the bar with it. */
+function liftSeg(seg){
+  const bi = S.song.bars.findIndex(b => b.segs.includes(seg)), segs = S.song.bars[bi].segs, si = segs.indexOf(seg);
+  if (segs.length === 1) { S.song.bars.splice(bi, 1); return; }
+  segs.splice(si, 1);
+  segs[Math.max(0, si - 1)].len += seg.len;
+}
+function removeSel(){
+  const it = selItem();
+  if (nBars() === 1 && S.song.bars[0].segs.length === 1) { clearSym(); return; }
+  rearrange(() => liftSeg(it.seg));
+  finishMove();
+  toast('Removed. Undo brings it back');
+}
+/** target: {bar, at: bar index to insert before} or {swap: seg} */
+function dropSeg(seg, target){
+  rearrange(() => {
+    if (target.swap) {
+      const o = target.swap, A = S.song.bars.find(b => b.segs.includes(seg)).segs, B = S.song.bars.find(b => b.segs.includes(o)).segs;
+      const i = A.indexOf(seg), j = B.indexOf(o);
+      A[i] = o; B[j] = seg; [seg.len, o.len] = [o.len, seg.len];
+    } else {
+      const next = S.song.bars[target.at];          // stays valid while the list shifts
+      liftSeg(seg);
+      seg.len = barE();
+      const at = next ? S.song.bars.indexOf(next) : nBars();
+      S.song.bars.splice(at, 0, {segs: [seg]});
+    }
+  });
+  finishMove(seg);
+}
+function slotMenu(anchor){
+  const it = selItem(), many = S.song.bars[it.bar].segs.length > 1, full = nBars() >= 64;
+  openMenu(anchor, [
+    {head: `Bar ${it.bar + 1} · ${fmtLen(it.len)}`},
+    {label: it.src ? 'Change chord' : 'Choose chord', act: enterChord},
+    {label: 'Duplicate', act: duplicateSel, disabled: full || !it.src},
+    {label: 'Insert bar before', act: () => addBar(selItem().bar), disabled: full},
+    {label: 'Insert bar after', act: () => addBar(selItem().bar + 1), disabled: full},
+    '-',
+    {label: 'Split in two', act: () => { split(); enterChord(); }, disabled: it.len < 2},
+    ...(many ? [{label: 'Longer', act: () => changeLen(1)}, {label: 'Shorter', act: () => changeLen(-1)}] : []),
+    '-',
+    {label: many ? 'Remove chord' : 'Remove bar', act: removeSel},
+  ]);
+}
+/** Long-press (touch) or drag (mouse) a chord: over another chord swaps them, near a bar's edge moves it between bars. */
+function initMoving(){
+  const grid = $('#grid'), scroller = $('#progPanel');
+  let d = null;    // {seg, el, x, y, id, on, timer, ghost, target}
+  const marks = () => grid.querySelectorAll('.insL,.insR,.swap').forEach(e => e.classList.remove('insL', 'insR', 'swap'));
+  const lift = () => {
+    d.on = true;
+    closeMenu();
+    const r = d.el.getBoundingClientRect();
+    d.ghost = document.createElement('div'); d.ghost.id = 'ghost'; d.ghost.style.width = clamp(r.width, 64, 130) + 'px';
+    d.ghost.appendChild(d.el.cloneNode(true)).classList.remove('sel');
+    document.body.appendChild(d.ghost);
+    d.el.classList.add('lifted'); grid.classList.add('moving');
+    track(); d.scroll = setInterval(() => {
+      const b = scroller.getBoundingClientRect(), v = d.y < b.top + 34 ? -7 : d.y > b.bottom - 34 ? 7 : 0;
+      if (v && isPhone()) { scroller.scrollTop += v; track(); }
+    }, 16);
+  };
+  const track = () => {
+    d.ghost.style.left = d.x + 'px'; d.ghost.style.top = d.y + 'px';
+    marks(); d.target = null;
+    const e = document.elementFromPoint(d.x, d.y), add = e && e.closest('.addcell'), cell = e && e.closest('.cell');
+    if (add) { d.target = {at: nBars()}; add.classList.add('insL'); }
+    else if (cell) {
+      const r = cell.getBoundingClientRect(), f = (d.x - r.left) / r.width, bi = +cell.dataset.bar;
+      if (f < .28) { d.target = {at: bi}; cell.classList.add('insL'); }
+      else if (f > .72) { d.target = {at: bi + 1}; cell.classList.add('insR'); }
+      else {
+        const sg = e.closest('.seg') || cell.querySelector('.seg'), o = S.song.bars[bi].segs[+sg.dataset.seg];
+        if (o !== d.seg) { d.target = {swap: o}; sg.classList.add('swap'); }
+      }
+    }
+    // a whole bar dropped where it already is
+    if (d.target && d.target.at !== undefined) {
+      const own = S.song.bars.findIndex(b => b.segs.length === 1 && b.segs[0] === d.seg);
+      if (own >= 0 && (d.target.at === own || d.target.at === own + 1)) { d.target = null; marks(); }
+      else if (own < 0 && nBars() >= 64) { d.target = null; marks(); }
+    }
+  };
+  const end = drop => {
+    if (!d) return;
+    clearTimeout(d.timer); clearInterval(d.scroll);
+    const {on, seg, target, ghost, el} = d;
+    d = null;
+    if (!on) return;
+    ghost.remove(); marks(); el.classList.remove('lifted'); grid.classList.remove('moving');
+    dragEnd = performance.now();
+    if (drop && target) dropSeg(seg, target);
+  };
+  grid.addEventListener('pointerdown', e => {
+    if (d) { end(false); return; }
+    const el = e.target.closest('.seg');
+    if (!el || e.button || e.target.closest('.hdl,.more')) return;
+    const seg = S.song.bars[+el.closest('.cell').dataset.bar].segs[+el.dataset.seg];
+    d = {seg, el, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, id: e.pointerId, mouse: e.pointerType === 'mouse', on: false};
+    if (!d.mouse) d.timer = setTimeout(() => { if (d) lift(); }, 240);
+  });
+  document.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return;
+    d.x = e.clientX; d.y = e.clientY;
+    if (d.on) { track(); return; }
+    if (Math.hypot(d.x - d.x0, d.y - d.y0) > (d.mouse ? 6 : 9)) { if (d.mouse) lift(); else end(false); }
+  });
+  document.addEventListener('pointerup', e => { if (d && e.pointerId === d.id) end(true); });
+  document.addEventListener('pointercancel', e => { if (d && e.pointerId === d.id) end(false); });
+  // once a chord is lifted the finger moves it, not the page
+  grid.addEventListener('touchmove', e => { if (d && d.on) e.preventDefault(); }, {passive: false});
+  grid.addEventListener('contextmenu', e => { if (isPhone() || (d && d.on)) e.preventDefault(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && d && d.on) { e.stopImmediatePropagation(); end(false); } }, true);
+}
+let dragEnd = 0;   // when a drag last ended, so the click that follows it is ignored
+
+/* ---------------- tap-to-pick chord panel (phones) ---------------- */
+const PK_Q = [['', 'maj'], ['m', 'm'], ['7', '7'], ['m7', 'm7'], ['maj7', 'maj7'], ['6', '6'], ['m6', 'm6'], ['sus2', 'sus2'], ['sus4', 'sus4'], ['add9', 'add9'], ['9', '9'], ['m9', 'm9'],
+  ['maj9', 'maj9'], ['7sus4', '7sus4'], ['dim', 'dim'], ['dim7', 'dim7'], ['m7b5', 'm7♭5'], ['aug', 'aug']];
+const picking = () => $('#app').classList.contains('picking');
+/** Start entering the selected slot's chord: the panel on phones, the text field elsewhere. */
+function enterChord(){
+  if (!isPhone()) { $('#chordIn').focus(); $('#chordIn').select(); return; }
+  finding = null;
+  $('#app').classList.add('picking');
+  renderEditor();
+  const e = segEls[sel.bar] && segEls[sel.bar][sel.seg]; if (e) e.closest('.cell').scrollIntoView({block: 'nearest'});
+}
+function closePicker(){ $('#app').classList.remove('picking'); }
+function pickerParts(){ const m = /^([A-Ga-g][#b♯♭]?)([^/]*)/.exec(selItem().seg.sym.trim()); return m ? {r: m[1][0].toUpperCase() + m[1].slice(1).replace('♯', '#').replace('♭', 'b'), q: m[2].trim()} : {r: '', q: ''}; }
+let pkSteps = null;    // choosing by step or by note; null: by step once there's a tonic
+const bySteps = () => hasTonic() && pkSteps !== false;
+function renderPicker(){
+  const p = pickerParts(), pc = p.r ? parseChord(p.r).root : -1, steps = bySteps();
+  const key = i => { const bk = [1, 3, 6, 8, 10].includes(i), at = i + 1 + (i > 4); return `style="grid-column:${at}/span 2" class="${bk ? "bk " : ""}`; };
+  $('#pkR').innerHTML = NICE.map((n, i) => {
+    if (!steps) return `<button data-r="${n}" ${key(i)}${i === pc ? 'on' : ''}">${nice(n)}</button>`;
+    const t = triadAt(i), r = stepToSym(STEPS[i]);
+    return `<button data-r="${r}" data-t="${t || ''}" ${key(i)}${mod(S.tonic + i, 12) === pc ? 'on' : ''}${t === undefined ? ' out' : ''}" title="${r}${t || ''}">${stepOf(r + (t || ''))}<small>${nice(r)}${t || ''}</small></button>`;
+  }).join('');
+  const ok = (dropping() ? typeMatches() : PK_Q).map(x => x[0]);
+  $('#pkQ').innerHTML = PK_Q.map(([q, l]) => `<button data-q="${q}" class="${p.r && q === p.q ? 'on' : ''}${ok.includes(q) ? '' : ' no'}">${l}</button>`).join('');
+  $('#pkMode').textContent = steps ? 'Notes' : 'Steps';
+}
+/* desktop: the panel as a drop-down under the chord field, following what is typed */
+let pkTyped = null;    // the chord type typed so far: types that don't start with it fade, and ↑ ↓ go through the rest
+const dropping = () => $('#app').classList.contains('dropping');
+function placeDrop(){
+  if (!dropping()) return;
+  const r = $('#chordIn').getBoundingClientRect(), p = $('#picker');
+  p.style.left = clamp(r.left, 8, Math.max(8, innerWidth - p.offsetWidth - 8)) + 'px'; p.style.top = r.bottom + 6 + 'px';
+}
+function openDrop(){ if (isPhone()) return; pkTyped = null; $('#app').classList.add('dropping'); renderPicker(); placeDrop(); }
+function closeDrop(){ $('#app').classList.remove('dropping'); $('#picker').style.left = $('#picker').style.top = ''; }
+function typeMatches(){ const m = pkTyped ? PK_Q.filter(([q]) => q.startsWith(pkTyped)) : PK_Q; return m.length ? m : PK_Q; }
+function stepType(d){
+  const p = pickerParts(); if (!p.r) return;
+  const list = typeMatches(), i = list.findIndex(([q]) => q === p.q);
+  pickSym(p.r + list[i < 0 ? (d > 0 ? 0 : list.length - 1) : mod(i + d, list.length)][0]);
+}
+function pickSym(sym){
+  const g = selItem().seg; if (g.sym === sym) return;
+  if (dropping()) {                  // goes through the field, so one visit to it is one undo step
+    const ci = $('#chordIn'), keep = pkTyped; ci.value = sym; ci.dispatchEvent(new Event('input')); pkTyped = keep && pickerParts().q.startsWith(keep) ? keep : null; renderPicker();
+    ci.setSelectionRange(sym.length, sym.length); return;
+  }
+  remember(); g.sym = sym; g.v = {}; songChanged();
+}
+function initPicker(){
+  $('#pkR').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickSym(b.dataset.r + (b.dataset.t === undefined ? pickerParts().q : b.dataset.t)); });
+  $('#pkMode').addEventListener('click', () => {
+    if (bySteps()) pkSteps = false; else { pkSteps = true; if (!hasTonic()) guessTonic(); }
+    renderPicker();
+  });
+  $('#pkQ').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickSym((pickerParts().r || 'C') + b.dataset.q); });
+  $('#pkDone').addEventListener('click', closePicker);
+  $('#pkNext').addEventListener('click', () => addBar(selItem().bar + 1));
+  const ci = $('#chordIn');
+  // typing on a phone: a field of its own, always editable, so the tap itself brings up the keyboard (iOS ignores a focus() on a field that just stopped being read-only)
+  const ti = $('#pkIn');
+  const fresh = () => { ti._pre = snap(); ti._dirty = false; };
+  ti.addEventListener('focus', () => { fresh(); ti.value = ''; });
+  ti.addEventListener('input', () => {
+    if (!ti.value.trim() && !ti._dirty) return;
+    if (!ti._dirty) { remember(ti._pre); ti._dirty = true; }
+    const g = curSeg(); g.sym = stepToSym(ti.value) ?? ti.value; g.v = {};
+    songChanged();
+  });
+  ti.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ti.blur(); } });
+  ti.addEventListener('blur', () => {
+    if (ti._dirty && !hasTonic() && STEP_RE.test(ti.value)) toast('To enter steps like IV, set the tonic first');
+    ti.value = ''; ti._dirty = false;
+    window.scrollTo(0, 0);           // iOS leaves the page shifted up after the keyboard closes
+  });
+  // moving on while the keyboard is up: + Next bar keeps it for the next name, anything else puts it away
+  $('#pkNext').addEventListener('click', () => { if (document.activeElement === ti) { fresh(); ti.value = ''; } });
+  ['#pkR', '#pkQ', '#pkDone', '#grid'].forEach(s => $(s).addEventListener('click', () => ti.blur(), true));
+  ci.addEventListener('click', () => { if (isPhone()) { ci.blur(); enterChord(); } });
+  const adapt = () => {
+    ci.readOnly = isPhone();
+    if (isPhone() && playing) stopTransport();       // there is no transport to stop it with
+    if (!isPhone()) closePicker();
+    neckKey = '';
+    renderGrid(); renderEditor();
+    const e = segEls[sel.bar] && segEls[sel.bar][sel.seg]; if (e && isPhone()) e.scrollIntoView({block: 'nearest'});
+  };
+  [PHONE, LAND].forEach(m => m.addEventListener ? m.addEventListener('change', adapt) : m.addListener(adapt));
+  // which side the notch is on: turned left (90) puts the top of the phone on the left
+  const notch = () => {
+    const a = typeof window.orientation === 'number' ? window.orientation : null, h = document.documentElement.classList;
+    h.toggle('notch-l', a === 90); h.toggle('notch-r', a === -90 || a === 270);
+  };
+  notch();
+  window.addEventListener('orientationchange', () => { notch(); setTimeout(() => { if (isPhone()) { neckKey = ''; renderGrid(); renderEditor(); } }, 150); });
+  ci.readOnly = isPhone();
+  $('#moreBtn').addEventListener('click', e => {
+    const b = e.currentTarget, app = $('#app');
+    openMenu(b, [
+      {label: 'Instrument: ' + curInst().name, act: () => openMenu(b, INSTS.map(x => ({label: (x.id === S.inst ? '✓ ' : '') + x.name, act: () => { $('#instSel').value = x.id; $('#instSel').dispatchEvent(new Event('change')); }})))}, '-',
+      {label: 'Undo', act: undo, disabled: !hist.length}, {label: 'Redo', act: redo, disabled: !redoSt.length}, '-',
+      {label: 'Transpose up', act: () => transpose(1)}, {label: 'Transpose down', act: () => transpose(-1)},
+      {label: 'Clear all chords', act: () => $('#clearChords').click()}, '-',
+      {label: (app.classList.contains('show-opts') ? 'Hide' : 'Show') + ' labels & scale', act: () => { app.classList.toggle('show-opts'); }},
+      {label: 'Note colours', act: () => $('#palBtn').click()}, {label: 'Theme', act: () => themeMenu(b)}, '-',
+      {label: 'Export chart (A4)', act: () => exportMenu(b)},
+    ]);
+  });
+}
+/** Phones show the neck at finger size; slide it to the shape when another chord comes up, but not while notes are being picked. */
+let neckKey = '';
+function fitNeck(it, fr, keepX){
+  const w = $('.neckwrap'), svg = $('#neck svg'); if (!svg) return;
+  if (!isPhone()) { w.scrollLeft = keepX; return; }
+  const [, , W, H] = svg.getAttribute('viewBox').split(' ').map(Number), room = w.clientWidth - 20;
+  const k = Math.max(room / W, LAND.matches && H > 200 ? .82 : 1);
+  svg.style.width = W * k + 'px';
+  const key = [it.bar, it.si, it.src && it.src.sym, S.inst, k].join('|');
+  if (key === neckKey) { w.scrollLeft = keepX; return; }
+  neckKey = key;
+  const x = f => { let s = 74; for (let i = 1; i <= f; i++) s += FW[i]; return s * k; };
+  const on = (fr || []).filter(f => f > 0), hi = on.length ? Math.max(...on) : 0, lo = on.length ? Math.min(...on) : 1;
+  w.scrollLeft = x(hi) + 6 <= room + 10 ? 0 : x(lo - 1) - 24;
+}
 
 /* ---------------- audio ---------------- */
 let ctx = null, metroGain = null, soundGain = null;
@@ -1378,7 +1937,6 @@ async function startTransport(){
   clearInterval(schedTimer);
   schedTimer = setInterval(schedule, 25);
   schedule();
-  $('#playBtn').classList.add('playing'); $('#playBtn').textContent = '■ STOP'; $('#ePlay').textContent = '■'; $('#ePlay').classList.add('playing');
   document.body.classList.add('playing-on');
 }
 function stopTransport(){
@@ -1386,7 +1944,6 @@ function stopTransport(){
   clearInterval(schedTimer);
   clicks.slice().forEach(o => { try { o.stop(); } catch (e) {} });
   chokeAll();
-  $('#playBtn').classList.remove('playing'); $('#playBtn').textContent = '▶ PLAY'; $('#ePlay').textContent = '▶'; $('#ePlay').classList.remove('playing');
   document.body.classList.remove('playing-on');
   lastBar = -2;
 }
@@ -1458,7 +2015,7 @@ function frame(){
   } else pe = cueE;
   const bar = Math.min(nBars() - 1, Math.floor(pe / E + 1e-9)), within = pe - bar * E;
   const beat = Math.min(S.bpb - 1, Math.floor(within / 2 + 1e-9));
-  if (bar !== lastBar) { if (cellEls[lastBar]) { cellEls[lastBar].el.classList.remove('cur'); cellEls[lastBar].fill.style.width = '0'; cellEls[lastBar].pips.forEach(p => p.classList.remove('on')); } lastBar = bar; if (cellEls[bar]) cellEls[bar].el.classList.add('cur'); }
+  if (bar !== lastBar) { for (const c of cellEls) if (c.el.classList.contains('cur')) { c.el.classList.remove('cur'); c.fill.style.width = '0'; c.pips.forEach(p => p.classList.remove('on')); } lastBar = bar; if (cellEls[bar]) cellEls[bar].el.classList.add('cur'); }
   const ce = cellEls[bar];
   if (ce) { ce.fill.style.width = (live ? within / E * 100 : 0) + '%'; ce.pips.forEach((p, i) => p.classList.toggle('on', live && i <= beat)); }
   pipEls.forEach((p, i) => p.classList.toggle('on', live ? i === beat : countLeft ? S.bpb - i === countLeft : false));
@@ -1634,50 +2191,102 @@ async function importProject(file){
   } catch (e) { toast('Couldn’t import that file: ' + (e && e.message || e)); }
 }
 
-/* ---------------- chart export (PNG) ---------------- */
-async function exportChart(){
+/* ---------------- chart export (PNG, a vertical A4 page) ---------------- */
+const A4 = {W: 1240, H: 1754, M: 78, GAP: 14};      // 150 to the inch, drawn at twice that
+/** Colours of the page. Grayscale: root black, the notes that carry the colour gray, the ones you can leave out white. */
+function a4Look(gray){
+  if (gray) return {gray, bg: '#fff', cell: '#fff', line: '#aaa', grid: '#777', nut: '#000', text: '#000', dim: '#555', step: '#444',
+    dot: (c, t) => { const k = t && c ? toneRank(c, t) : ''; return t && t.role === 'root' ? ['#000', '#fff', '#000'] : k === 'key' ? ['#bdbdbd', '#000', '#333'] : ['#fff', '#000', '#333']; }};
+  const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue('--' + k).trim();
+  return {bg: v('bg'), cell: v('panel2'), line: v('line'), grid: v('line2'), nut: v('dim'), text: v('text'), dim: v('dim'), step: v('accent'),
+    dot: (c, t) => { const r = t ? t.role : 'other'; return [v('r-' + r), v(`r-${r}-ink`) || v('bg'), v('r-' + r)]; }};
+}
+const A4F = 'font-family="system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif"';
+const a4Dot = (x, y, r, [fill, ink, edge], txt) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${edge}" stroke-width="1.2"/>` +
+  (txt ? `<text x="${x}" y="${y + .3}" font-size="${txt.length > 2 ? 7.5 : txt.length > 1 ? 9.5 : 11.5}" font-weight="700" fill="${ink}" text-anchor="middle" dominant-baseline="central" ${A4F}>${txt}</text>` : '');
+/** Chord box with the degree (or note name) written in every dot; open strings sit left of the nut. */
+function a4Box(inst, c, fr, L, narrow){
+  const n = inst.tuning.length, on = fr.filter(f => f > 0), mx = on.length ? Math.max(...on) : 0, mn = on.length ? Math.min(...on) : 0;
+  const lo = mx <= 4 ? 1 : mn, nf = Math.max(narrow ? 3 : 4, mx - lo + 1), SW = 26, RH = 20, r = 9, T = 10.5;
+  const x0 = 2 * r + 5 + (lo > 1 ? 17 : 0), W = x0 + nf * SW + 1, H = 2 * T + RH * (n - 1), y = s => T + RH * (n - 1 - s), ox = x0 - r - 3.5;
+  let o = '';
+  for (let s = 0; s < n; s++) o += `<path d="M${x0} ${y(s)}H${x0 + nf * SW}" stroke="${L.grid}" stroke-width="1.1"/>`;
+  for (let k = 0; k <= nf; k++) { const nut = !k && lo === 1; o += `<path d="M${x0 + k * SW} ${T - (nut ? 1 : 0)}V${H - T + (nut ? 1 : 0)}" stroke="${nut ? L.nut : L.grid}" stroke-width="${nut ? 4 : 1.1}"/>`; }
+  if (lo > 1) o += `<text x="0" y="${H / 2}" font-size="13" font-weight="700" fill="${L.text}" dominant-baseline="central" ${A4F}>${lo}</text>`;
+  fr.forEach((f, s) => {
+    if (f === null || f === undefined) { o += `<path d="M${ox - 4} ${y(s) - 4}l8 8m0 -8l-8 8" stroke="${L.dim}" stroke-width="1.6"/>`; return; }
+    const pc = mod(inst.tuning[s] + f, 12), t = toneAt(c, pc);
+    const txt = S.labels === 'note' ? (t ? t.name : noteName(pc, c.flat)) : t ? t.label : GENERIC[mod(pc - c.root, 12)];
+    o += a4Dot(f ? x0 + (f - lo + .5) * SW : ox, y(s), r, L.dot(c, t), txt);
+  });
+  return {W, H, body: o};
+}
+function a4SVG(gray){
   ensureVoicings();
-  const inst = curInst(), items = flat(), cs = getComputedStyle(document.documentElement), cv = k => cs.getPropertyValue('--' + k).trim();
-  const col = role => cv('r-' + role);
-  const per = S.perRow, M = 40, GAP = 12, WT = 1400, cw = (WT - 2 * M - GAP * (per - 1)) / per;
-  const sample = miniParts(inst, null, Array(inst.tuning.length).fill(0));
-  const miniW = Math.min(150, cw - 24), miniH = miniW * sample.H / sample.W + 8, ch = 46 + miniH + 14;
-  const rows = Math.ceil(nBars() / per), H = M + 74 + rows * (ch + GAP) + M - GAP + 24;
-  const font = 'font-family="system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif"';
-  let o = `<svg xmlns="http://www.w3.org/2000/svg" width="${WT}" height="${H}" viewBox="0 0 ${WT} ${H}"><rect width="100%" height="100%" fill="${cv('bg')}"/>`;
-  o += `<text x="${M}" y="${M + 26}" font-size="30" font-weight="800" fill="${cv('text')}" ${font}>${esc(S.projectName)}</text>`;
-  o += `<text x="${M}" y="${M + 54}" font-size="15" fill="${cv('dim')}" ${font}>${esc(inst.name)} · ${S.bpm} BPM · ${S.bpb}/4 · ${nBars()} bars</text>`;
-  const y0 = M + 74, E = barE();
+  const L = a4Look(gray), {W, H, M, GAP} = A4, inst = curInst(), items = flat(), E = barE();
+  const ctx = document.createElement('canvas').getContext('2d');
+  const wide = (t, px, w = 800) => { ctx.font = `${w} ${px}px system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif`; return ctx.measureText(t).width; };
+  const y0 = M + 92, room = H - M - 46 - y0, HD = 42, PAD = 12, box = a4Box(inst, parseChord('C'), Array(inst.tuning.length).fill(0), L);
+  // bars per row as on screen, more when a long progression would come out too small: it always fits one page
+  const plan = per => {
+    const cw = (W - 2 * M - GAP * (per - 1)) / per, at = [];
+    let r = 0, k = 0;
+    for (const b of S.song.bars) { const sp = per > 1 && (b.segs.length > 2 || (b.segs.length > 1 && cw < 200)) ? 2 : 1; if (k + sp > per) { r++; k = 0; } at.push({r, k, sp}); k += sp; }
+    const slot = room / (r + 1) - GAP, sc = Math.min((cw - 2 * PAD) / box.W, (slot - HD - PAD) / box.H, 1.7);
+    return {per, cw, at, sc, ch: HD + box.H * sc + PAD};
+  };
+  let p = plan(S.perRow);
+  for (let n = S.perRow + 1; n <= 8 && p.sc < .8; n++) { const q = plan(n); if (q.sc > p.sc) p = q; }
+  let o = `<svg xmlns="http://www.w3.org/2000/svg" width="${W * 2}" height="${H * 2}" viewBox="0 0 ${W} ${H}"><rect width="100%" height="100%" fill="${L.bg}"/>`;
+  const title = S.projectName || 'Chords';
+  o += `<text x="${M}" y="${M + 30}" font-size="${Math.min(38, 38 * (W - 2 * M) / wide(title, 38))}" font-weight="800" fill="${L.text}" ${A4F}>${esc(title)}</text>`;
+  o += `<text x="${M}" y="${M + 62}" font-size="18" fill="${L.dim}" ${A4F}>${esc(inst.name)} · ${S.bpm} BPM · ${S.bpb}/4${hasTonic() ? ' · ' + keyName() : ''}</text>`;
   S.song.bars.forEach((b, bi) => {
-    const x = M + (bi % per) * (cw + GAP), y = y0 + Math.floor(bi / per) * (ch + GAP);
-    o += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="9" fill="${cv('panel2')}" stroke="${cv('line')}"/>`;
-    o += `<text x="${x + 8}" y="${y + 15}" font-size="11" fill="${cv('dim')}" ${font}>${bi + 1}</text>`;
+    const a = p.at[bi], x = M + a.k * (p.cw + GAP), y = y0 + a.r * (p.ch + GAP), cw = p.cw * a.sp + GAP * (a.sp - 1);
+    o += `<rect x="${x}" y="${y}" width="${cw}" height="${p.ch}" rx="9" fill="${L.cell}" stroke="${L.line}" stroke-width="1.3"/>`;
     b.segs.forEach((g, si) => {
-      const it = items.find(z => z.bar === bi && z.si === si), sx = x + 4 + (cw - 8) * (it.start - bi * E) / E, sw = (cw - 8) * g.len / E;
-      if (si) o += `<line x1="${sx}" x2="${sx}" y1="${y + 8}" y2="${y + ch - 8}" stroke="${cv('line2')}" stroke-dasharray="3 3"/>`;
-      const name = it.own || it.bad ? g.sym.trim() : it.src && si === 0 ? it.src.sym.trim() : '';
-      if (name) o += `<text x="${sx + sw / 2}" y="${y + 36}" font-size="${Math.min(22, Math.max(11, sw / Math.max(2, name.length) * 1.4))}" font-weight="800" fill="${it.own ? cv('text') : cv('dim')}" text-anchor="middle" ${font}>${esc(name)}</text>`;
+      const it = items.find(z => z.bar === bi && z.si === si), sx = x + cw * (it.start - bi * E) / E, sw = cw * g.len / E, pad = Math.min(PAD, sw * .07);
+      if (si) o += `<path d="M${sx} ${y + 8}V${y + p.ch - 8}" stroke="${L.line}" stroke-width="1.3" stroke-dasharray="4 4"/>`;
+      const name = it.own || it.bad ? g.sym.trim() : it.src && si === 0 ? it.src.sym.trim() : '', stp = name && it.src ? stepOf(it.src.sym) : '';
+      if (name) {
+        const k = Math.min(1, (sw - 2 * pad) / (wide(name, 26) + (stp ? wide(stp, 20) + 6 : 0)));
+        o += `<text x="${sx + pad}" y="${y + 30}" font-size="${26 * k}" font-weight="800" fill="${it.own ? L.text : L.dim}" ${A4F}>${esc(name)}</text>`;
+        if (stp) o += `<text x="${sx + sw - pad}" y="${y + 30}" font-size="${20 * k}" font-weight="800" fill="${L.step}" text-anchor="end" ${A4F}>${esc(stp)}</text>`;
+      }
       const fr = voicingOf(it);
       if (fr && it.c && (it.own || si === 0)) {
-        const p = miniParts(inst, it.c, fr, col, cv('dim'), cv('line2')), w = Math.min(miniW, sw - 10), h = w * p.H / p.W;
-        o += `<svg x="${sx + (sw - w) / 2}" y="${y + 46}" width="${w}" height="${h}" viewBox="0 0 ${p.W} ${p.H}">${p.body}</svg>`;
+        const q = a4Box(inst, it.c, fr, L, b.segs.length > 1), k = Math.min((sw - 2 * pad) / q.W, (p.ch - HD - PAD) / q.H, 1.7);
+        o += `<svg x="${sx + (sw - q.W * k) / 2}" y="${y + HD + (p.ch - HD - PAD - q.H * k) / 2}" width="${q.W * k}" height="${q.H * k}" viewBox="0 0 ${q.W} ${q.H}">${q.body}</svg>`;
       }
     });
   });
-  // legend
-  const lg = ROLES.slice(0, 8); let lx = M;
-  const ly = H - M + 6;
-  for (const [k, , name] of lg) { o += `<circle cx="${lx + 6}" cy="${ly}" r="6" fill="${col(k)}"/><text x="${lx + 17}" y="${ly + 5}" font-size="13" fill="${cv('dim')}" ${font}>${name}</text>`; lx += 30 + name.length * 7.5; }
-  o += '</svg>';
-  const img = new Image();
-  img.onload = () => {
-    const cnv = document.createElement('canvas'); cnv.width = WT * 2; cnv.height = H * 2;
-    const g = cnv.getContext('2d'); g.scale(2, 2); g.drawImage(img, 0, 0);
-    cnv.toBlob(bl => { saveBlob(bl, fileSafe(S.projectName) + '.png'); toast('Chart exported'); }, 'image/png');
-  };
-  img.onerror = () => toast('Couldn’t draw the chart in this browser');
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(o);
+  // legend: what the shades (or colours) stand for
+  const used = new Set(items.filter(i => i.c && voicingOf(i)).flatMap(i => sounding(inst, voicingOf(i)).map(z => { const t = toneAt(i.c, z.m); return t ? t.role : 'other'; })));
+  const keys = gray ? [[['#000', '', '#000'], 'Root'], [['#bdbdbd', '', '#333'], 'Carries the colour'], [['#fff', '', '#333'], 'Can be left out']]
+    : ROLES.filter(r => r[0] !== 'scale' && used.has(r[0])).map(r => [L.dot(null, {role: r[0]}), r[2]]);
+  let lx = M;
+  for (const [d, t] of keys) { o += a4Dot(lx + 8, H - M - 6, 8, d, '') + `<text x="${lx + 23}" y="${H - M}" font-size="16" fill="${L.dim}" ${A4F}>${t}</text>`; lx += 23 + wide(t, 16, 400) + 26; }
+  return o + '</svg>';
 }
+/** Say "300 dots per inch" in the PNG, so programs place it at A4 size. */
+async function png300(blob){
+  const b = new Uint8Array(await blob.arrayBuffer());
+  return new Blob([b.slice(0, 33), new Uint8Array([0, 0, 0, 9, 112, 72, 89, 115, 0, 0, 46, 35, 0, 0, 46, 35, 1, 120, 165, 63, 118]), b.slice(33)], {type: 'image/png'});
+}
+async function exportChart(gray){
+  const url = URL.createObjectURL(new Blob([a4SVG(gray)], {type: 'image/svg+xml;charset=utf-8'}));
+  try {
+    const img = new Image();
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+    const cnv = document.createElement('canvas'); cnv.width = A4.W * 2; cnv.height = A4.H * 2;
+    cnv.getContext('2d').drawImage(img, 0, 0, cnv.width, cnv.height);
+    const bl = await new Promise(ok => cnv.toBlob(ok, 'image/png'));
+    saveBlob(await png300(bl), fileSafe(S.projectName) + (gray ? ' (print)' : '') + '.png');
+    toast('Chart exported');
+  } catch (e) { toast('Could not make the image'); }
+  finally { URL.revokeObjectURL(url); }
+}
+const exportMenu = anchor => openMenu(anchor, [{head: 'Vertical A4 page (PNG)'}, {label: 'Grayscale, for printing', act: () => exportChart(true)}, {label: 'In the theme’s colours', act: () => exportChart(false)}]);
 
 /* ---------------- controls ---------------- */
 function syncControls(){
@@ -1685,7 +2294,9 @@ function syncControls(){
   $('#instSel').value = S.inst; $('#bpm').value = S.bpm; $('#bpb').value = S.bpb; $('#bars').value = nBars();
   $('#perRow').value = S.perRow; $('#metroVol').value = S.metroVol; $('#soundSel').value = S.sound; $('#soundVol').value = S.soundVol;
   $('#metroBtn').classList.toggle('on', S.metro); $('#countBtn').classList.toggle('on', S.countIn); $('#followBtn').classList.toggle('on', S.follow);
-  $('#lblSel').value = S.labels; $('#neckSel').value = S.neck; $('#ovSel').value = S.overlay;
+  $('#lblSel').value = S.labels; $('#ovSel').value = S.overlay;
+  $('#tonicSel').style.color = hasTonic() ? 'var(--accent)' : '';
+  $('#tonicSel').value = hasTonic() ? S.tonic + (S.tonicMinor ? 'm' : '') : '';
   $('#keyRoot').value = S.keyRoot; $('#keyScale').value = S.keyScale; $('#keyBox').style.display = S.overlay === 'key' ? '' : 'none';
   $('#soundVol').disabled = S.sound === 'off';
 }
@@ -1695,6 +2306,7 @@ function initControls(){
   const bpb = $('#bpb'); [2, 3, 4, 5, 6, 7, 9, 12].forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; bpb.appendChild(o); });
   NICE.forEach((n, i) => { const o = document.createElement('option'); o.value = i; o.textContent = n; $('#keyRoot').appendChild(o); });
   Object.entries(SCALES).forEach(([k, v]) => { const o = document.createElement('option'); o.value = k; o.textContent = v[0]; $('#keyScale').appendChild(o); });
+  $('#tonicSel').innerHTML = '<option value="">No tonic</option>' + [['Major', ''], ['Minor', 'm']].map(([g, k]) => `<optgroup label="${g}">${NICE.map((n, i) => `<option value="${i}${k}">${nice(n)} ${g.toLowerCase()}</option>`).join('')}</optgroup>`).join('');
   syncControls();
 
   const pn = $('#projName');
@@ -1708,7 +2320,7 @@ function initControls(){
   $('#projImport').addEventListener('click', () => $('#fileIn').click());
   $('#exportJson').addEventListener('click', exportProject);
   $('#importJson').addEventListener('click', () => $('#fileIn').click());
-  $('#exportPng').addEventListener('click', exportChart);
+  $('#exportPng').addEventListener('click', e => exportMenu(e.currentTarget));
   $('#fileIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importProject(f); });
   document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('show'); }));
   $('#palBtn').addEventListener('click', () => { renderPalette(); $('#palDlg').classList.add('show'); });
@@ -1728,25 +2340,33 @@ function initControls(){
   $('#soundSel').addEventListener('change', e => { S.sound = e.target.value; if (S.sound === 'off') chokeAll(); syncControls(); save(); });
   $('#soundVol').addEventListener('input', e => { S.soundVol = +e.target.value; if (soundGain) soundGain.gain.value = S.soundVol; save(); });
   $('#playBtn').addEventListener('click', togglePlay);
-  $('#ePlay').addEventListener('click', togglePlay);
   $('#toStart').addEventListener('click', goStart);
   $('#trDn').addEventListener('click', () => transpose(-1));
   $('#trUp').addEventListener('click', () => transpose(1));
-  $('#clearChords').addEventListener('click', () => { remember(); S.song.bars = S.song.bars.map(() => ({segs: [newSeg(barE())]})); songChanged(); toast('Cleared. Ctrl+Z brings them back'); });
+  $('#clearChords').addEventListener('click', () => { remember(); S.song.bars = S.song.bars.map(() => ({segs: [newSeg(barE())]})); songChanged(); toast('Cleared. Undo brings them back'); });
 
   // editor
   const ci = $('#chordIn');
-  ci.addEventListener('focus', () => { ci._pre = snap(); ci._dirty = false; });
+  ci.addEventListener('focus', () => { ci._pre = snap(); ci._dirty = false; openDrop(); });
+  $('#picker').addEventListener('pointerdown', e => { if (dropping()) e.preventDefault(); });
+  $('#picker').addEventListener('mousedown', e => { if (dropping()) e.preventDefault(); });   // keep the focus in the field
+  window.addEventListener('scroll', placeDrop, {passive: true}); window.addEventListener('resize', () => { if (isPhone()) ci.blur(); placeDrop(); });
   ci.addEventListener('input', () => {
     if (!ci._dirty) { remember(ci._pre); ci._dirty = true; }
-    const it = selItem(); it.seg.sym = ci.value; it.seg.v = {};
+    const it = selItem(); it.seg.sym = stepToSym(ci.value) ?? ci.value; it.seg.v = {};   // IV, vi7, V7/V… become the chord they stand for
+    pkTyped = pickerParts().q;
     songChanged();
   });
   ci.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); ci.blur(); }
-    else if (e.key === 'Tab') { e.preventDefault(); stepSel(e.shiftKey ? -1 : 1); ci._pre = snap(); ci._dirty = false; ci.value = curSeg().sym; ci.select(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); stepType(e.key === 'ArrowDown' ? 1 : -1); }
+    else if (e.key === 'Tab') { e.preventDefault(); pkTyped = null; stepSel(e.shiftKey ? -1 : 1); ci._pre = snap(); ci._dirty = false; ci.value = curSeg().sym; ci.select(); }
   });
-  ci.addEventListener('blur', () => renderEditor());
+  ci.addEventListener('blur', () => {
+    closeDrop();
+    if (ci._dirty && !hasTonic() && STEP_RE.test(ci.value)) toast('To enter steps like IV, set the tonic first');
+    renderEditor();
+  });
   $('#splitBtn').addEventListener('click', split);
   $('#rmBtn').addEventListener('click', removeSeg);
   $('#lenDn').addEventListener('click', () => changeLen(-1));
@@ -1762,22 +2382,26 @@ function initControls(){
   fl.addEventListener('pointerover', e => { const b = e.target.closest('.cand'); if (b && finding && finding.pv !== b.dataset.name) { finding.pv = b.dataset.name; renderEditor(); } });
   fl.addEventListener('pointerleave', () => { if (finding && finding.pv) { finding.pv = null; renderEditor(); } });
   $('#lblSel').addEventListener('change', e => { S.labels = e.target.value; renderEditor(); save(); });
-  $('#neckSel').addEventListener('change', e => { S.neck = e.target.value; renderEditor(); save(); });
   $('#ovSel').addEventListener('change', e => { S.overlay = e.target.value; syncControls(); renderEditor(); save(); });
+  $('#tonicSel').addEventListener('change', e => { const v = e.target.value; setTonic(v === '' ? null : parseInt(v, 10), /m$/.test(v)); });
   $('#keyRoot').addEventListener('change', e => { S.keyRoot = +e.target.value; renderEditor(); save(); });
   $('#keyScale').addEventListener('change', e => { S.keyScale = e.target.value; renderEditor(); save(); });
   $('#followBtn').addEventListener('click', () => { S.follow = !S.follow; syncControls(); save(); });
   $('#neck').addEventListener('click', e => { const h = e.target.closest('.hit'); if (h) neckClick(+h.dataset.s, h.dataset.f === 'x' ? 'x' : +h.dataset.f); });
 
   // grid: select, and drag the line between two chords
-  let dragEnd = 0;
   $('#grid').addEventListener('click', e => {
     if (performance.now() - dragEnd < 250) return;
+    if (e.target.closest('.addcell')) { addBar(); return; }
     const cell = e.target.closest('.cell'); if (!cell) return;
-    const sg = e.target.closest('.seg');
-    selectSeg(+cell.dataset.bar, sg ? +sg.dataset.seg : 0, true);
+    const sg = e.target.closest('.seg'), bi = +cell.dataset.bar, si = sg ? +sg.dataset.seg : 0, again = sel.bar === bi && sel.seg === si;
+    if (e.target.closest('.more')) { slotMenu(e.target); return; }
+    if (!again) selectSeg(bi, si, true);
+    if (!isPhone() || picking()) return;
+    if (!selItem().src) enterChord();                       // an empty slot: go straight to choosing
+    else if (again && !finding) slotMenu(segEls[bi][si]);   // tap the selected chord again: its menu
   });
-  $('#grid').addEventListener('dblclick', e => { if (e.target.closest('.seg')) { ci.focus(); ci.select(); } });
+  $('#grid').addEventListener('dblclick', e => { if (!isPhone() && e.target.closest('.seg')) { ci.focus(); ci.select(); } });
   $('#grid').addEventListener('pointerdown', e => {
     const h = e.target.closest('.hdl'); if (!h) return;
     e.preventDefault(); e.stopPropagation();
@@ -1805,7 +2429,10 @@ function initControls(){
   document.addEventListener('dragover', e => { if ([...(e.dataTransfer.items || [])].some(i => i.kind === 'file')) e.preventDefault(); });
   document.addEventListener('drop', e => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f && /json$/i.test(f.name + f.type)) { e.preventDefault(); importProject(f); } });
 
+  initMoving();
+  initPicker();
   document.addEventListener('keydown', onKey);
+  let fitT = 0; window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitHeads, 80); });
   window.addEventListener('pagehide', () => saveNow());
 }
 function onKey(e){
@@ -1823,10 +2450,10 @@ function onKey(e){
     return;
   }
   if (e.altKey) return;
-  if (/^[a-gA-G]$/.test(k)) {
+  if (/^[a-gA-G]$/.test(k) || (hasTonic() && /^[ivIV]$/.test(k))) {
     e.preventDefault();
     const ci = $('#chordIn'); ci.focus(); ci._pre = snap(); ci._dirty = false;
-    ci.value = k.toUpperCase(); ci.dispatchEvent(new Event('input'));
+    ci.value = /[iv]/.test(k) ? k : k.toUpperCase(); ci.dispatchEvent(new Event('input'));
     return;
   }
   switch (k) {

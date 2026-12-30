@@ -10,15 +10,20 @@ A browser tool for getting chords, inversions and their colours under your finge
 
 - **Instruments**: soprano (high or low G), concert, tenor (high or low G), baritone and bass ukulele; guitar in standard, drop D and DADGAD; 4- and 5-string bass. Soprano ukulele is the default
 - **Progressions**: set the number of bars and type a chord into each. Split a bar to fit several chords, down to eighth notes, and drag the line between them to change their lengths. An empty slot keeps the previous chord going
+- **Rearrange in place**: **+** adds a bar. Drag a chord (long-press on touch) onto another to swap them, or between two bars to move it there, shape included. ⋯ inserts, splits, duplicates and removes
+- **On a phone** it is a chord reference: no playback, the chart at finger size under the progression, or beside it when the phone is sideways, and a tap-to-pick chord panel instead of the keyboard
 - **Chord names** the way they're usually written: `C`, `Am7`, `F#m7b5`, `Bbmaj9`, `G7#9`, `E7b9`, `Dsus4`, `Cadd9`, `A6/9`, `Cdim7`, `C+`, `Cm(maj7)`, `D7alt`, `G/B`…
 - **The neck**: every chord tone along the whole neck in its own colour, labelled with its degree (R, 3, ♭7, 9…) or note name. The shape you play is ringed. Click a dot to play a string there; click again or click the string name to mute it
+- **Chord picker**: while you type a chord, a piano octave of roots (or steps) and the chord types drop down under the field, narrowed to what you typed. Click them, or press ↑ ↓
+- **Steps**: set the tonic (I), major or minor, and every chord shows its step: IV, V7, vi, ♭VII. Enter chords by step as well: type `IV`, `ii7`, `bVII`, `V7/V` or `I/3`, or tap a step on a phone, and it becomes the right chord. Numerals count from the major scale, so A♭ is ♭VI in both C major and C minor
 - **Find chord**: put notes on the neck and see which chords they make (`x32010` → C, `032010` → C/E, `0202` on a uke → Em7 or G6). Hover a name to recolour the neck by its degrees, then click it to drop the chord, with your exact shape, into the selected slot. When you edit a chord you also see what else its shape spells, for example Am7 = C6/A
+- **What carries the colour**: under the neck, the degrees that make the chord what it is (3rd, 7th, the 9 of a 9 chord, an altered 5th) are large, and the ones to drop first when strings run out (the plain 5th, extensions in between) are small. Dashed means your shape leaves it out
 - **Voicings and inversions**: every chord tone is shown along the whole neck, so you pick the shape yourself and the line under it names the inversion. New chords start close to the previous chord's shape, so the progression leads smoothly. Inversions follow the lowest-pitched note, so they come out right on a high-G ukulele too
 - **Scales**: show the chord's own scale (Mixolydian over a 7, Dorian over a m7, Locrian over a m7♭5…) or a key's scale as faint dots behind the chord
 - **Colours**: root, 3rd and 5th, plus the colour notes (7th, 6th, 9th, 11th, 13th), each with its own colour. By default they're derived from the theme and change with it; set any of them yourself, or use a preset (Original, Spectrum, Triad focus)
 - **Play along**: metronome, count-in and tap tempo. The progression loops while the current chord and the next one show beside it. Optionally hear the chords strummed, strummed on every beat, or arpeggiated in eighths
-- **Undo / redo**, copy and paste a chord with its shape, transpose the whole progression
-- **Projects** saved in your browser (IndexedDB), with nothing uploaded. Export a project as a `.json` file and import it elsewhere (or drop it onto the page), and export the chart with its chord boxes as a PNG
+- **Undo / redo**, copy and paste a chord with its shape, transpose the whole progression: your shapes slide along the neck with it
+- **Projects** saved in your browser (IndexedDB), with nothing uploaded. Export a project as a `.json` file and import it elsewhere (or drop it onto the page), and export the chart as a vertical A4 page (PNG), in the theme’s colours or in grayscale for printing, with the degree written in every dot
 - 18 colour themes shared with [Jam Looper](https://github.com/trymoto/jam-looper) and [Metro Check](https://github.com/trymoto/metro-check), and the apps menu switches between them. Works on phones, where the chord view docks to the bottom of the screen
 
 ## Keyboard shortcuts
@@ -27,8 +32,10 @@ A browser tool for getting chords, inversions and their colours under your finge
 | --- | --- |
 | `Space` | Play / stop |
 | `A`–`G` | Start typing a chord into the selected slot |
+| `I` / `V` | Start typing a step (once a tonic is set) |
 | `Enter` | Edit the selected chord |
 | `Tab` | While typing: on to the next slot |
+| `↑` / `↓` | While typing: go through the chord types |
 | `←` / `→` | Previous / next chord |
 | `S` | Split the chord in two |
 | `X` | Remove the chord |
