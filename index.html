@@ -127,9 +127,15 @@ h1 span{color:var(--accent)}
 #projName:hover{border-color:var(--line)}
 #projName:focus{border-color:var(--accent);background:var(--panel2);outline:none}
 .plist{max-height:50vh;overflow:auto;margin:12px 0;border-top:1px solid var(--line)}
-.prow{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:1px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow .pn,.prow .pm{grid-column:1;padding-left:var(--in,0)}
+.prow .pn{grid-row:1}
+.prow .pm{grid-row:2}
+.prow .op{grid-area:1/2/3/3}
+.prow .dl{grid-area:1/3/3/4}
 .prow .pn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.prow .pm{color:var(--dim);font-size:12px;white-space:nowrap}
+.prow .pn.fork::before{content:'↳';display:inline-block;width:16px;margin-left:-16px;color:var(--dim);font-weight:400}
+.prow .pm{color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prow.cur .pn::after{content:'  · open';color:var(--accent);font-weight:400;font-size:12px}
 .hdr-right{margin-left:auto;display:flex;gap:8px;align-items:center}
 .iconbtn{padding:6px 9px;min-width:36px}
@@ -500,7 +506,7 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
     <button id="appsBtn" class="iconbtn appsbtn" title="Apps"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg></button>
     <div class="proj">
       <input id="projName" type="text" maxlength="60" spellcheck="false" title="Project name (click to rename)">
-      <button id="projBtn" title="Open, create, duplicate, export or import projects"><span class="t">Projects </span>▾</button>
+      <button id="projBtn" title="Open, create, fork, export or import projects"><span class="t">Projects </span>▾</button>
     </div>
     <label class="field ton" title="The home note (I). Chords then show their step: IV, V7, vi…"><span class="t">Tonic (I)</span> <select id="tonicSel"></select></label>
     <label class="field instf"><span class="t">Instrument</span> <select id="instSel" title="Instrument and tuning"></select></label>
@@ -649,7 +655,7 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
     <p>Each project keeps its own instrument, tempo, chords and voicings. The open project saves itself as you work.</p>
     <div class="btns">
       <button class="primary" id="projNew">+ New project</button>
-      <button id="projDup">Duplicate this project</button>
+      <button id="projFork" title="Go on in a copy. The original stays as it is, with the fork listed under it">Fork this project</button>
       <button id="projExport">⤓ Export</button>
       <button id="projImport">⤒ Import</button>
     </div>
@@ -1118,7 +1124,7 @@ function projectSettings(){ const o = {}; PROJ_KEYS.forEach(k => o[k] = S[k]); r
 function saveNow(){
   clearTimeout(saveT);
   try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {}
-  return idb('readwrite', st => st.put({name: S.projectName, updated: Date.now(), settings: projectSettings()}, S.projectId));
+  return idb('readwrite', st => st.put({name: S.projectName, updated: Date.now(), settings: projectSettings(), parent: S.parentId || null}, S.projectId));
 }
 function save(){ syncText(); clearTimeout(saveT); saveT = setTimeout(saveNow, 300); }
 
@@ -2335,22 +2341,38 @@ async function listProjects(){
 
 /* ---------------- projects ---------------- */
 const DEF_PROJECT = () => { const o = {}; PROJ_KEYS.forEach(k => o[k] = JSON.parse(JSON.stringify(DEF[k] ?? null))); return o; };
+/** Projects with their forks right after them: [project, depth]. The family worked on last comes first. */
+function projectTree(list){
+  const ids = new Set(list.map(p => p.id)), kids = id => list.filter(p => (ids.has(p.parent) ? p.parent : null) === id);
+  const walk = (p, d) => { const sub = kids(p.id).map(k => walk(k, d + 1)).sort((a, b) => b.at - a.at); return {at: Math.max(p.updated, ...sub.map(x => x.at)), rows: [[p, d], ...sub.flatMap(x => x.rows)]}; };
+  return kids(null).map(p => walk(p, 0)).sort((a, b) => b.at - a.at).flatMap(x => x.rows);
+}
+/** Delete a project. Its forks stay, and move up to the project it was forked from. */
+async function deleteProject(pr, list){
+  const up = pr.parent || null, kids = list.filter(p => p.parent === pr.id).map(p => p.id);
+  if (S.parentId === pr.id) S.parentId = up;
+  await idb('readwrite', st => {
+    for (const id of kids) { const r = st.get(id); r.onsuccess = () => { if (r.result) st.put({...r.result, parent: up}, id); }; }
+    return st.delete(pr.id);
+  });
+}
 async function openProjects(){
   await saveNow();
   const list = await listProjects(), box = $('#projList');
   box.innerHTML = '';
   if (!list.length) box.innerHTML = '<p>No saved projects (storage may be blocked in this browser).</p>';
-  for (const pr of list) {
+  for (const [pr, depth] of projectTree(list)) {
     const cur = pr.id === S.projectId, st = pr.settings || {}, nb = st.song && st.song.bars ? st.song.bars.length : 0;
     const r = document.createElement('div'); r.className = 'prow' + (cur ? ' cur' : '');
     r.innerHTML = `<span class="pn"></span><span class="pm">${esc(instById(st.inst).name)} · ${nb} bar${nb === 1 ? '' : 's'} · ${st.bpm || '?'} BPM · ${new Date(pr.updated).toLocaleString(undefined, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</span>
       <button class="op" ${cur ? 'disabled' : ''}>Open</button><button class="dl" ${cur ? 'disabled title="Open another project first"' : 'title="Delete project"'}>✕</button>`;
-    r.querySelector('.pn').textContent = pr.name;
+    const pn = r.querySelector('.pn'); pn.textContent = pn.title = pr.name;
+    if (depth) { pn.classList.add('fork'); r.style.setProperty('--in', Math.min(depth, 5) * 20 + 'px'); }
     r.querySelector('.op').addEventListener('click', () => switchProject(pr.id));
     r.querySelector('.dl').addEventListener('click', async e => {
       const b = e.currentTarget;
       if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Delete?'; setTimeout(() => { delete b.dataset.sure; b.textContent = '✕'; }, 3000); return; }
-      await idb('readwrite', st => st.delete(pr.id));
+      await deleteProject(pr, list);
       openProjects();
     });
     box.appendChild(r);
@@ -2368,23 +2390,29 @@ async function switchProject(id){
   await saveNow();
   const pr = await idb('readonly', st => st.get(id));
   if (!pr) { toast('That project could not be opened.'); return; }
-  Object.assign(S, DEF_PROJECT(), pr.settings || {}, {projectId: id, projectName: pr.name});
+  Object.assign(S, DEF_PROJECT(), pr.settings || {}, {projectId: id, projectName: pr.name, parentId: pr.parent || null});
   $('#projDlg').classList.remove('show');
   rebuildProject();
   toast(`Opened “${pr.name}”`);
 }
-async function newProject(){
+async function newProject(name){
   await saveNow();
-  Object.assign(S, DEF_PROJECT(), {inst: S.inst, projectId: newPid(), projectName: 'Untitled progression'});
+  Object.assign(S, DEF_PROJECT(), {inst: S.inst, projectId: newPid(), parentId: null, projectName: name || 'Untitled progression'});
   S.song = makeSong(['', '', '', '']);
   $('#projDlg').classList.remove('show');
   rebuildProject();
+  if (name) { toast(`Now working on “${name}”`); return; }
   toast('New project. Name it at the top.');
   $('#projName').focus(); $('#projName').select();
 }
-async function duplicateProject(){
+/** Go on in a copy, kept under this project in the list. */
+async function forkProject(name){
   await saveNow();
-  S.projectId = newPid(); S.projectName = S.projectName + ' (copy)';
+  if (!name) {
+    const names = new Set((await listProjects()).map(p => p.name)), base = S.projectName.replace(/ \(fork(?: \d+)?\)$/, '');
+    for (let i = 1; names.has(name = `${base} (fork${i > 1 ? ' ' + i : ''})`); i++);
+  }
+  S.parentId = S.projectId; S.projectId = newPid(); S.projectName = name;
   await saveNow(); syncControls();
   $('#projDlg').classList.remove('show');
   toast(`Now working on “${S.projectName}”`);
@@ -2795,31 +2823,38 @@ function melFrame(q, cur){
 
 /* ---------------- the project as text ---------------- */
 const pitchName = m => noteName(m) + (Math.floor(m / 12) - 1);
-function toText(){
+/** The project in the words of the text format: {id, set: {setting: value}, bars: [{chords, melody}]}. */
+function textState(){
   ensureVoicings();
-  const inst = curInst(), n = inst.tuning.length, E = barE();
-  const L = [
-    '# Chords project. Edit it and press Apply. From the browser console: chords.text reads it, chords.text = `…` sets it.',
+  const n = curInst().tuning.length, items = flat(), mel = melody();
+  return {id: S.projectId,
+    set: {name: S.projectName, instrument: S.inst, bpm: S.bpm, beats: S.bpb, tonic: hasTonic() ? NICE[S.tonic] + (S.tonicMinor ? ' minor' : ' major') : 'none'},
+    bars: S.song.bars.map((b, bi) => ({
+      chords: items.filter(i => i.bar === bi).map(it => {
+        const g = it.seg, fr = voicingOf(it);
+        return isGap(g) ? `free ${it.len / 2}` : isRest(g) ? `pause ${it.len / 2}` : `${g.sym.trim()}${fr ? ` [${fr.map(f => f === null || f === undefined ? 'x' : f).join(' ')}]` : ''} ${it.len / 2}${g.mute ? ' muted' : ''}`;
+      }).join('; '),
+      melody: mel.filter(x => x.bar === bi).map(x => noteText(x, n)).join(' ')
+    }))};
+}
+const noteText = (x, n = curInst().tuning.length) => `${x.n.t / 4 + 1}:s${n - x.s}f${x.f}:${fmt16(x.len)}`;
+const barText = (b, i) => `bar ${i + 1}\n  chords: ${b.chords}` + (b.melody ? `\n  melody: ${b.melody}` : '');
+const plainText = (st = textState()) => [Object.entries(st.set).map(([k, v]) => `${k}: ${v}`).join('\n'), ...st.bars.map(barText)].join('\n\n') + '\n';
+function toText(){
+  const inst = curInst(), n = inst.tuning.length;
+  return [
+    '# Chords project. Edit it and press Apply. From the browser console: chords.text reads it, chords.text = `…` sets it, chords.help lists the other calls.',
     `# chords: name [frets, string ${n} to 1] beats; … in steps of half a beat. Without [frets] a shape is picked. Also: free, pause, and "muted" after the beats.`,
     '# melody: beat:string+fret:length, e.g. 2.25:s1f3:1/8 is string 1, fret 3, an eighth long, a sixteenth after beat 2. Steps of 1/16 note (0.25 beat).',
     `# strings: ${inst.tuning.map((m, s) => `s${n - s} ${pitchName(m)}`).reverse().join(', ')}; frets 0-${inst.frets}. instruments: ${INSTS.map(i => i.id).join(', ')}`,
-    '', `name: ${S.projectName}`, `instrument: ${inst.id}`, `bpm: ${S.bpm}`, `beats: ${S.bpb}`, `tonic: ${hasTonic() ? NICE[S.tonic] + (S.tonicMinor ? ' minor' : ' major') : 'none'}`];
-  const items = flat(), mel = melody();
-  S.song.bars.forEach((b, bi) => {
-    L.push('', `bar ${bi + 1}`, '  chords: ' + items.filter(i => i.bar === bi).map(it => {
-      const g = it.seg, fr = voicingOf(it);
-      return isGap(g) ? `free ${it.len / 2}` : isRest(g) ? `pause ${it.len / 2}` : `${g.sym.trim()}${fr ? ` [${fr.map(f => f === null || f === undefined ? 'x' : f).join(' ')}]` : ''} ${it.len / 2}${g.mute ? ' muted' : ''}`;
-    }).join('; '));
-    const m = mel.filter(x => x.bar === bi);
-    if (m.length) L.push('  melody: ' + m.map(x => `${x.n.t / 4 + 1}:s${n - x.s}f${x.f}:${fmt16(x.len)}`).join(' '));
-  });
-  return L.join('\n') + '\n';
+    '', plainText()].join('\n');
 }
-/** Set the project from text. All or nothing: throws an Error that lists every problem with its line. Settings that are left out stay as they are. */
-function fromText(text){
+/** Set the project from text. All or nothing: throws an Error that lists every problem with its line. Settings that are left out stay as they are.
+    at: the text is one bar, which replaces that bar (0 = the first); what it leaves out, chords or melody, stays too. */
+function fromText(text, at = -1){
   const bad = [], set = {}, bars = [], was = {tonic: S.tonic, tonicMinor: S.tonicMinor};
   const lines = String(text).split(/\r?\n/).map((s, i) => ({no: i + 1, s: s.trim()})).filter(l => l.s && !/^#(\s|$)/.test(l.s));
-  const err = (l, m) => bad.push(`Line ${l.no}: ${m}`);
+  const one = at >= 0, err = (l, m) => bad.push(`${one ? `Bar ${at + 1}` : `Line ${l.no}`}: ${m}`);
   for (const l of lines) {
     if (/^bar\b/i.test(l.s)) { bars.push({l, chords: [], melody: []}); continue; }
     const m = /^([a-z]+)\s*:\s*(.*)$/i.exec(l.s), k = m && m[1].toLowerCase(), v = m && m[2].trim();
@@ -2843,6 +2878,7 @@ function fromText(text){
   try {
     if ('tonic' in set) { S.tonic = set.tonic; S.tonicMinor = set.minor; }        // steps like V7 count from the new tonic
     if (bars.length) out = bars.map((b, bi) => {
+      if (one) bi = at;
       const old = S.song.bars[bi] || {segs: []}, segs = [], open = [], mel = [], pos = [], lc = b.chords[0] || b.l;
       for (const l of b.chords) for (let p of l.v.split(';').map(x => x.trim()).filter(Boolean)) {
         const g = newSeg(0), all = p; let m;
@@ -2865,6 +2901,7 @@ function fromText(text){
       if (open.length > 1) err(lc, 'only one chord in a bar can go without a length');
       else if (open.length) { open[0].len = E - sum; if (open[0].len < 1) err(lc, `bar ${bi + 1} has no time left for the chord without a length`); }
       else if (sum > E) err(lc, `bar ${bi + 1} has ${sum / 2} beats of chords, but only ${bpb} fit`);
+      else if (one && !b.chords.length) segs.push(...old.segs);
       else if (sum < E) segs.push(newSeg(E - sum));
       for (const l of b.melody) for (const w of l.v.split(/[\s;]+/).filter(Boolean)) {
         const m = /^(\d+(?:\.\d+)?):s(\d+)f(\d+)(?::(\d+)(?:\/(\d+))?)?$/i.exec(w);
@@ -2882,12 +2919,14 @@ function fromText(text){
           if (!same || same.len !== len) fresh.add(note);
         }
       }
+      if (one && !b.melody.length && old.mel) mel.push(...old.mel);
       return mel.length ? {segs, mel} : {segs};
     });
   } finally { S.tonic = was.tonic; S.tonicMinor = was.tonicMinor; }
   if (bad.length) throw new Error(bad.join('\n'));
-  closeNote(); closePicker(); finding = null;
+  if (!one || sel.bar === at) { closeNote(); closePicker(); finding = null; }      // leave someone working in another bar to it
   remember();
+  if (one) out = S.song.bars.map((b, i) => i === at ? out[0] : b);
   if (set.inst && set.inst !== S.inst) { chokeAll(); S.inst = set.inst; }
   if (set.name) S.projectName = set.name;
   if (set.bpm) S.bpm = set.bpm;
@@ -2897,6 +2936,8 @@ function fromText(text){
   tidy(); flatC = null; tidyMel(fresh);
   if (sel.bar >= nBars() || !S.song.bars[sel.bar].segs[sel.seg]) sel = {bar: Math.min(sel.bar, nBars() - 1), seg: 0};
   songChanged(true);
+  if (mp) mp.undo = false;                                   // what is being typed meanwhile gets an undo step of its own
+  const ci = $('#chordIn'); ci._pre = snap(); ci._dirty = false;
 }
 let txtDirty = false;
 function syncText(){ if ($('#txtDlg').classList.contains('show') && !txtDirty) $('#projText').value = toText(); }
@@ -2916,8 +2957,103 @@ function initText(){
   $('#txtClose').addEventListener('click', () => $('#txtDlg').classList.remove('show'));
   $('#projTextBtn').addEventListener('click', openText);
 }
-/** For scripts and browser assistants: chords.text is the whole project as text; setting it applies it, or throws with the lines that are wrong. */
-window.chords = {get text(){ return toText(); }, set text(t){ fromText(t); }};
+
+/* ---------------- window.chords: for scripts and browser assistants ---------------- */
+const API_HELP = `chords.text                 the whole project as text; set it to replace the project. Mistakes throw and change nothing
+chords.plain                the same without the # comments
+chords.bar(9).chords        the chords of bar 9; set it to change only them: chords.bar(9).chords = "C7 2; F 2"
+chords.bar(9).melody        the melody of bar 9; set it to change only it: chords.bar(9).melody = "1:s1f3:1/8 1.5:s2f1"
+chords.bar(9).notes         bar 9 with note names and degrees; chords.notes has every bar
+chords.changes()            what changed since the last chords.text, chords.plain or chords.changes(), apart from your own edits
+chords.now                  {playing, bar, beat, chord, selected: {bar, beat, chord, note}}
+chords.undo(), chords.redo()
+await chords.fork("Name")     go on in a copy of this project, listed under it; the original stays saved as it is
+await chords.create("Name")   go on in a new, empty project with the same instrument`;
+/** Name with its octave. A name from a chord can be spelled over the octave line (Cb4 is a B3). */
+const spelled = (nm, m) => nm + (Math.floor((m - (nm.split('#').length - 1) + (nm.slice(1).split('b').length - 1)) / 12) - 1);
+function namedIn(c, m){ const t = c && toneAt(c, m); return {name: spelled(t ? t.name : noteName(m, c ? c.flat : S.tonic !== null && [1, 3, 5, 8, 10].includes(S.tonic)), m), deg: c ? t ? t.label : GENERIC[mod(m - c.root, 12)] : ''}; }
+/** Note names and degrees, each melody note against the chord it starts over. */
+function notesText(only){
+  ensureVoicings();
+  const inst = curInst(), E = barE(), mel = melody(), out = [];
+  S.song.bars.forEach((b, bi) => {
+    if (only !== undefined && only !== bi) return;
+    out.push(`bar ${bi + 1}`);
+    for (const it of flat().filter(i => i.bar === bi)) {
+      const fr = voicingOf(it), what = it.c ? it.seg.sym.trim() : isRest(it.seg) ? 'pause' : 'free';
+      out.push(`  ${(it.start - bi * E) / 2 + 1} ${what}${it.mute ? ' (muted)' : ''}` + (it.c && fr ? ': ' + inst.tuning.map((m, s) => { const f = fr[s]; if (f === null || f === undefined) return 'x'; const x = namedIn(it.c, m + f); return `${x.name} ${x.deg}`; }).join(', ') : ''));
+    }
+    for (const x of mel.filter(x => x.bar === bi)) {
+      const it = chordAt(x.a), d = namedIn(it.c, x.m);
+      out.push(`  melody ${noteText(x)} ${d.name}${it.c ? ` = ${d.deg} of ${it.seg.sym.trim()}` : ''}`);
+    }
+  });
+  return out.join('\n') + '\n';
+}
+let seen = null;       // the project as the script last saw it
+/** What is different from `seen`, as text. */
+function changesText(){
+  const was = seen, st = seen = textState(), out = [];
+  if (!was) return 'Nothing was read before, so here is the whole project:\n\n' + plainText(st);
+  if (was.id !== st.id) return `Another project is open now (it was “${was.set.name}”):\n\n` + plainText(st);
+  for (const k in st.set) if (was.set[k] !== st.set[k]) out.push(`${k}: ${was.set[k]} → ${st.set[k]}`);
+  const a = was.bars, b = st.bars, eq = (x, y) => x.chords === y.chords && x.melody === y.melody;
+  if (a.length === b.length) b.forEach((y, i) => { for (const k of ['chords', 'melody']) if (a[i][k] !== y[k]) out.push(`bar ${i + 1} ${k}: ${a[i][k] || 'none'} → ${y[k] || 'none'}`); });
+  else {                 // bars came or went: show the stretch between what is the same at both ends
+    let p = 0, q = 0; const n = Math.min(a.length, b.length);
+    while (p < n && eq(a[p], b[p])) p++;
+    while (q < n - p && eq(a[a.length - 1 - q], b[b.length - 1 - q])) q++;
+    const part = l => l.map(barText).slice(p, l.length - q).join('\n');
+    out.push(`bars: ${a.length} → ${b.length}`);
+    if (p < a.length - q) out.push('was:\n' + part(a));
+    if (p < b.length - q) out.push((p < a.length - q ? 'now:\n' : 'added:\n') + part(b));
+    if (q) out.push(`the last ${q} bar${q === 1 ? ' is' : 's are'} the same, but ${q === 1 ? 'its number' : 'their numbers'} moved by ${b.length - a.length}`);
+  }
+  return out.length ? out.join('\n') : 'No changes';
+}
+/** One bar, by its number as shown in the text. */
+function apiBar(no){
+  const i = no - 1, ok = () => { if (!Number.isInteger(i) || i < 0 || i >= nBars()) throw new Error(`There is no bar ${no}. The project has ${nBars()}`); };
+  const put = (k, v) => {
+    ok();
+    if (typeof v !== 'string') throw new Error(`Bar ${no}: ${k} has to be text`);
+    const pre = seen && textState();
+    fromText(`bar\n${k}: ${v.trim().split(/\s*\n\s*/).join(k === 'chords' ? '; ' : ' ')}`, i);
+    // the script knows its own edit; if the bar had been changed by hand unseen, that still shows in changes()
+    if (pre && seen.id === pre.id && seen.bars.length === pre.bars.length && seen.bars[i][k] === pre.bars[i][k]) seen.bars[i][k] = textState().bars[i][k];
+  };
+  ok();
+  return {
+    get chords(){ ok(); return textState().bars[i].chords; }, set chords(v){ put('chords', v); },
+    get melody(){ ok(); return textState().bars[i].melody; }, set melody(v){ put('melody', v); },
+    get notes(){ ok(); return notesText(i); }
+  };
+}
+/** The playhead and what is selected. Bars and beats count from 1. */
+function apiNow(){
+  let e = hearE(); if (!(e < totalE())) e = 0;
+  const E = barE(), it = itemAt(Math.floor(e + 1e-9)), s = selItem(), x = mpInfo(), nm = i => i.c ? i.seg.sym.trim() : isRest(i.seg) ? 'pause' : 'free';
+  return {playing, bar: it.bar + 1, beat: Math.floor((e - it.bar * E) * 50 + 1e-6) / 100 + 1, chord: nm(it),
+    selected: {bar: s.bar + 1, beat: (s.start - s.bar * E) / 2 + 1, chord: nm(s), note: x ? noteText(x) : null}};
+}
+/** Save first: the open project must be safe before the script moves on to another. */
+async function apiProject(go, name){
+  if (name !== undefined && (typeof name !== 'string' || !name.trim())) throw new Error('The name has to be text');
+  if (await saveNow() === null) throw new Error('This browser doesn’t let the app save projects, so nothing was changed');
+  closeNote(); closePicker(); finding = null;
+  await go(name && name.trim().slice(0, 80));
+  seen = textState();
+  return S.projectName;
+}
+const readAs = f => { seen = textState(); return f(); }, writeAll = t => { fromText(t); seen = textState(); };
+window.chords = {
+  get text(){ return readAs(toText); }, set text(t){ writeAll(t); },
+  get plain(){ return readAs(plainText); }, set plain(t){ writeAll(t); },
+  bar: apiBar, changes: changesText,
+  get notes(){ return notesText(); }, get now(){ return apiNow(); }, get help(){ return API_HELP; },
+  undo, redo,
+  fork: name => apiProject(forkProject, name), create: name => apiProject(newProject, name)
+};
 
 /* ---------------- controls ---------------- */
 function syncControls(){
@@ -2945,8 +3081,8 @@ function initControls(){
   pn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') pn.blur(); });
   $('#projBtn').addEventListener('click', openProjects);
   $('#projClose').addEventListener('click', () => $('#projDlg').classList.remove('show'));
-  $('#projNew').addEventListener('click', newProject);
-  $('#projDup').addEventListener('click', duplicateProject);
+  $('#projNew').addEventListener('click', () => newProject());
+  $('#projFork').addEventListener('click', () => forkProject());
   $('#projExport').addEventListener('click', exportProject);
   $('#projImport').addEventListener('click', () => $('#fileIn').click());
   $('#exportJson').addEventListener('click', exportProject);

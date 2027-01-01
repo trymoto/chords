@@ -20,12 +20,12 @@ A browser tool for getting chords, inversions and their colours under your finge
 - **What carries the colour**: under the neck, the degrees that make the chord what it is (3rd, 7th, the 9 of a 9 chord, an altered 5th) are large, and the ones to drop first when strings run out (the plain 5th, extensions in between) are small. Dashed means your shape leaves it out
 - **Voicings and inversions**: every chord tone is shown along the whole neck, so you pick the shape yourself and the line under it names the inversion. New chords start close to the previous chord's shape, so the progression leads smoothly. Inversions follow the lowest-pitched note, so they come out right on a high-G ukulele too
 - **Melody**: a tab under the chords, in sixteenths (on larger screens; phones leave it out). Click a string to place a note, then type its fret or pick it on the string, where the chord’s notes are marked, and choose its length. Drag a note to move it, or its right end to change the length. The bar at the playhead is shaded, and clicking a chord name above the tab moves the playhead there. On the neck the melody over the current chord shows as larger dashed circles, and playback sounds it along with the chords. On another instrument it keeps its pitches where it can
-- **Project as text**: the whole project (chords, shapes, melody, tempo) as short editable text, to copy, change and apply in place. In the browser console or from a browser assistant, `chords.text` reads it and `chords.text = `…`` sets it; text with mistakes changes nothing and reports the lines
+- **Project as text**: the whole project (chords, shapes, melody, tempo) as short editable text, to copy, change and apply in place. Text with mistakes changes nothing and reports the lines. Scripts and browser assistants have [the same from the console](#from-the-browser-console)
 - **Scales**: show the chord's own scale (Mixolydian over a 7, Dorian over a m7, Locrian over a m7♭5…) or a key's scale as small dots on the neck and on the progression’s charts
 - **Colours**: root, 3rd and 5th, plus the colour notes (7th, 6th, 9th, 11th, 13th), each with its own colour. By default they're derived from the theme and change with it; set any of them yourself, or use a preset (Original, Spectrum, Triad focus)
 - **Play along**: metronome, count-in and tap tempo. The progression loops while the current chord and the next one show beside it. Optionally hear the chords strummed, strummed on every beat, or arpeggiated in eighths
 - **Undo / redo**, copy and paste a chord with its shape, transpose the whole progression: your shapes slide along the neck with it
-- **Projects** saved in your browser (IndexedDB), with nothing uploaded. Export a project as a `.json` file and import it elsewhere (or drop it onto the page), and export the chart as a vertical A4 page (PNG) with the degree written in every dot. A preview shows the page while you set the size of the charts and choose grayscale, for printing, or the theme’s colours
+- **Projects** saved in your browser (IndexedDB), with nothing uploaded. Fork a project to try an idea in a copy: forks are listed under their original, and stay if you delete it. Export a project as a `.json` file and import it elsewhere (or drop it onto the page), and export the chart as a vertical A4 page (PNG) with the degree written in every dot. A preview shows the page while you set the size of the charts and choose grayscale, for printing, or the theme’s colours
 - 18 colour themes shared with [Jam Looper](https://github.com/trymoto/jam-looper) and [Metro Check](https://github.com/trymoto/metro-check), and the apps menu switches between them. Works on phones, where the chord view docks to the bottom of the screen
 
 ## Keyboard shortcuts
@@ -54,6 +54,26 @@ A browser tool for getting chords, inversions and their colours under your finge
 | `Ctrl/⌘+Z`, `Ctrl/⌘+Shift+Z` or `Ctrl/⌘+Y` | Undo / redo |
 | `Ctrl/⌘+C` / `Ctrl/⌘+V` | Copy / paste a chord with its voicing |
 | `Esc` | Stop typing, close dialogs |
+
+## From the browser console
+
+For scripts and for AI assistants that work in the page. Every edit is checked, saved and a single undo step; one with mistakes throws an error and changes nothing.
+
+| Call | What it does |
+| --- | --- |
+| `chords.text` | The whole project as text. Set it to replace the project |
+| `chords.plain` | The same without the comments |
+| `chords.bar(9).chords = "C7 2; F 2"` | Change only the chords of bar 9. Also reads them |
+| `chords.bar(9).melody = "1:s1f3:1/8"` | Change only the melody of bar 9. Also reads it |
+| `chords.notes`, `chords.bar(9).notes` | Note names and chord degrees, such as `F4 = 11 of C7` |
+| `chords.changes()` | What changed by hand since the last `chords.text`, `chords.plain` or `chords.changes()` |
+| `chords.now` | Playhead and selection: `{playing, bar, beat, chord, selected}` |
+| `chords.undo()`, `chords.redo()` | One step back or forward |
+| `await chords.fork("Name")` | Go on in a copy, listed under this project; the original stays saved |
+| `await chords.create("Name")` | Go on in a new, empty project |
+| `chords.help` | This list |
+
+A new melody note shortens a note from the bar before that still rings on the same string, as it does when you edit by hand.
 
 ## Running locally
 
