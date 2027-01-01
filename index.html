@@ -139,6 +139,12 @@ h1 span{color:var(--accent)}
 #menu{position:fixed;z-index:60;display:none;min-width:190px;max-height:calc(100vh - 16px);overflow-y:auto;background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:5px;box-shadow:0 12px 30px var(--shadow)}
 #menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 10px;border-radius:6px;font-size:13px;white-space:nowrap}
 #menu button:hover:not(:disabled){background:var(--panel2)}
+#menu .chips{display:grid;gap:4px;padding:3px 8px 6px}
+#menu .chips button{text-align:center;padding:6px 0;background:var(--panel2)}
+#menu .chips .on{background:var(--on-bg);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
+#menu .mstep{display:flex;align-items:center;gap:6px;padding:3px 10px;font-size:15px;white-space:nowrap}
+#menu .mstep button{width:44px;text-align:center;padding:7px 0;background:var(--panel2)}
+#menu .mstep button:first-of-type{margin-left:auto}
 #menu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
 #menu .mh{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;padding:6px 10px 2px}
 #menu .sw{display:inline-flex;gap:3px;align-items:center;padding:3px 5px;border-radius:5px;margin-right:9px;vertical-align:middle;box-shadow:inset 0 0 0 1px rgba(128,128,128,.4)}
@@ -182,30 +188,37 @@ button.on{background:var(--on-bg);border-color:var(--accent);color:var(--accent)
 /* progression */
 .phead{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
 .ttl{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
-.grid{display:grid;gap:6px;margin-top:10px}
-.cell{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 3px 11px;overflow:hidden;min-height:84px;cursor:pointer}
-.cell .cp{position:absolute;left:0;right:0;bottom:7px;display:none;justify-content:center;gap:4px}
-.playing-on .cell.cur .cp{display:flex}
-.cell .cp i{width:5px;height:5px;border-radius:50%;background:var(--pip)}
-.cell .cp i.on{background:var(--accent)}
-.cell .fill{position:absolute;left:0;bottom:0;height:4px;background:var(--play);width:0}
+.grid{--strip:9px;--gb:var(--panel);display:grid;gap:6px;margin-top:6px}
+.grid.shared{--strip:15px}
+.cell{position:relative;display:flex;flex-direction:column;margin-top:var(--strip);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px;min-height:calc(80px*var(--r));cursor:pointer}
+/* the bar: a bracket over its chords, with how long each lasts when they share it. It fills up during playback */
+.bl{position:absolute;left:-1px;right:-1px;bottom:calc(100% + 4px);height:3px;background:var(--line2)}
+.bl.on{right:-7px}
+.bl.b0::before,.bl.b1::after{content:'';position:absolute;top:0;width:3px;height:6px;background:var(--line2)}
+.bl.b0::before{left:0}
+.bl.b1::after{right:0}
+.bl span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:0 5px;background:var(--gb);color:var(--dim);font-size:11px;line-height:13px;white-space:nowrap}
+.bl i{font-style:normal}
+.tight .bl i{display:none}
+.bl .fill{position:absolute;left:0;top:0;height:100%;background:var(--play);width:0}
 .playing-on .cell.cur{border-color:var(--play)}
-.segs{display:flex;align-items:stretch;min-height:66px}
-.seg{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:1px 2px 3px;border-radius:6px}
-.seg+.seg{border-left:1px dashed var(--line2);border-top-left-radius:0;border-bottom-left-radius:0}
-.seg .nm{font-weight:700;font-size:17px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.seg.cont .nm{color:var(--dim);font-weight:500;font-size:13px;line-height:1.55}
+.seg{position:relative;flex:1;min-width:0;min-height:calc(66px*var(--r));display:flex;flex-direction:column;align-items:center;gap:2px;padding:1px 2px 3px;border-radius:6px}
+.seg .nm{font-weight:700;font-size:max(11px,calc(17px*var(--r)));line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seg.bad .nm{color:var(--rec);text-decoration:underline wavy}
-.seg svg{display:block;width:100%;max-width:140px;height:auto}
-.seg.cont svg{opacity:.45}
+/* --r: card size against the default, --z: pixels per chart unit. Both set by sizeCards() */
+:root{--r:1;--z:1}
+.seg svg{display:block;max-width:100%;height:auto;margin:auto}
 @media (hover:hover){.seg:hover{background:var(--c-alt)}}
-.seg.sel{background:var(--on-bg);box-shadow:inset 0 0 0 1.5px var(--accent)}
-/* a bar with one chord: the whole tile is the selection */
-.cell:not(.multi):has(.seg.sel){border-color:var(--accent);background:var(--on-bg)}
-.cell:not(.multi):has(.seg.sel) .seg.sel{background:none;box-shadow:none}
+.seg.sel{background:none}
+.cell:has(.seg.sel){border-color:var(--accent);background:var(--on-bg)}
+.cell.gap{background:transparent;border-style:dashed;border-color:var(--line2)}
+.plus{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:max(16px,calc(26px*var(--r)));font-weight:300;color:var(--dim);pointer-events:none}
+@media (hover:hover){.gap:hover .plus{color:var(--accent)}}
+.gap .seg.sel .plus{color:var(--accent)}
+.seg.mute .nm,.seg.mute .st{opacity:.45}
+.seg.mute svg:not(.rest){opacity:.2}
+.seg .rest{position:absolute;left:50%;top:calc(50% + 11px*var(--r));margin:0;width:auto;height:calc(38px*var(--r));transform:translate(-50%,-50%);color:var(--text)}
 .seg.now .nm{color:var(--accent)}
-.hdl{position:absolute;left:-6px;top:0;bottom:0;width:11px;cursor:ew-resize;z-index:2;touch-action:none}
-.hdl:hover::after,.hdl.drag::after{content:'';position:absolute;left:4px;top:3px;bottom:3px;width:3px;border-radius:2px;background:var(--accent)}
 
 /* editor */
 .ehead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -213,9 +226,6 @@ button.on{background:var(--on-bg);border-color:var(--accent);color:var(--accent)
 #chordIn:focus{outline:none;border-color:var(--accent)}
 #chordIn.bad{border-color:var(--rec);color:var(--rec)}
 .etools{display:flex;gap:6px;align-items:center;margin-left:auto;flex-wrap:wrap}
-.lenbox{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:8px;padding:2px}
-.lenbox button{border:0;padding:4px 9px;background:transparent}
-#lenTxt{min-width:68px;text-align:center;font-size:12px;color:var(--dim)}
 .esub{color:var(--dim);font-size:12px;margin:6px 0 2px;min-height:17px}
 .vnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 4px}
 .neckwrap{overflow-x:auto;margin:6px -6px 0;padding:0 6px}
@@ -251,6 +261,25 @@ button.on{background:var(--on-bg);border-color:var(--accent);color:var(--accent)
 /* modals */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
 .overlay.show{display:flex}
+.modal.exp{display:flex;gap:16px;width:auto;max-width:100%;max-height:none;overflow:visible;padding:14px}
+#expPage{flex:none;line-height:0}
+#expPage svg{display:block;height:min(calc(100vh - 62px),calc((100vw - 290px)*1.4145));width:auto;border-radius:3px;box-shadow:0 2px 14px var(--shadow)}
+.expside{width:210px;flex:none;display:flex;flex-direction:column;gap:10px}
+.exprow{display:flex;align-items:center;gap:6px}
+.exprow span{margin-right:auto}
+.exprow button{min-width:46px}
+.exprow.two button{flex:1}
+.exprow.last{margin-top:auto}
+#expInfo{color:var(--dim);font-size:12px;margin-top:-4px}
+@media (max-width:600px){
+  #expDlg{padding:8px}
+  .modal.exp{flex-direction:column;align-items:center;gap:10px;padding:10px}
+  #expPage svg{height:min(calc(100vh - 190px),calc((100vw - 36px)*1.4145));height:min(calc(100dvh - 190px),calc((100vw - 36px)*1.4145))}
+  .expside{width:100%;gap:8px}
+  #expInfo{position:absolute;margin:10px 0 0 42px}
+}
+@media (max-height:500px) and (min-width:601px){#expDlg{padding:6px}.modal.exp{padding:10px}#expPage svg{height:calc(100vh - 34px)}}
+
 .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;max-width:600px;width:100%;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 50px var(--shadow)}
 .modal h2{margin:0 0 8px;font-size:17px}
 .modal p{margin:6px 0;color:var(--dim);font-size:13px;line-height:1.55}
@@ -274,27 +303,25 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
 #toast.show{opacity:1}
 
 /* tiles: add, move, ⋯ menu */
-.addcell{border:1.5px dashed var(--line2);background:transparent;border-radius:8px;min-height:84px;font-size:26px;font-weight:300;color:var(--dim);padding:0}
+.addcell{margin-top:var(--strip);border:1.5px dashed var(--line2);background:transparent;border-radius:8px;min-height:calc(80px*var(--r));font-size:max(12px,calc(15px*var(--r)));font-weight:600;color:var(--dim);padding:0}
 .addcell:hover:not(:disabled){color:var(--accent);border-color:var(--accent)}
 .cell{-webkit-touch-callout:none}
-.seg .more{visibility:hidden;flex:1 1 0;min-width:0;overflow:hidden;padding:0;border:0;background:none;color:var(--accent);font-size:15px;line-height:20px;height:20px;align-self:center;font-weight:800;text-align:center}
+.seg .more{visibility:hidden;flex:1 1 0;min-width:0;overflow:hidden;padding:0;border:0;background:none;color:var(--accent);font-size:15px;line-height:var(--hh);height:var(--hh);align-self:center;font-weight:800;text-align:center}
 .seg.sel .more{visibility:visible}
 #ghost{position:fixed;z-index:70;pointer-events:none;background:var(--panel2);border:1.5px solid var(--accent);border-radius:8px;box-shadow:0 10px 26px var(--shadow);padding:6px 4px;opacity:.94;transform:translate(-50%,-85%) scale(1.06)}
-#ghost .more,#ghost .hdl{display:none!important}
+#ghost .more{display:none!important}
 .seg.lifted{opacity:.3}
 .seg.swap{background:var(--on-bg);box-shadow:inset 0 0 0 2px var(--accent)}
 .grid.moving{cursor:grabbing}
-.cell.insL,.cell.insR,.addcell.insL{overflow:visible}
 .cell.insL::before,.cell.insR::after,.addcell.insL::before{content:'';position:absolute;top:0;bottom:0;width:4px;border-radius:2px;background:var(--accent);z-index:3}
 .addcell{position:relative}
 .cell.insL::before,.addcell.insL::before{left:-6px}
 .cell.insR::after{right:-6px}
 
-.hd{display:flex;align-items:baseline;width:100%;height:21px;padding:0 4px;line-height:21px!important}
-.hd .nm,.hd .st{line-height:21px;flex:none}
-.seg .st{margin-left:auto;font-weight:800;font-size:14px;color:var(--accent);white-space:nowrap}
-.multi .hd{padding:0 1px}
-.seg.cont .st{opacity:.55}
+.grid,#ghost{--hh:max(15px,calc(21px*var(--r)))}
+.hd{display:flex;align-items:baseline;width:100%;flex:none;height:var(--hh);padding:0 4px;line-height:var(--hh)!important}
+.hd .nm,.hd .st{line-height:var(--hh);flex:none}
+.seg .st{margin-left:auto;font-weight:800;font-size:max(10px,calc(14px*var(--r)));color:var(--accent);white-space:nowrap}
 .inv .stbig{font-size:17px;color:var(--accent)}
 .pk small{display:block;font-size:10px;font-weight:500;line-height:11px;color:var(--dim)}
 .pk .out{opacity:.6}
@@ -328,6 +355,7 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
 .dropping .pkfoot{margin:0;align-items:stretch}
 .dropping .pkfoot button{height:auto;padding:0 10px}
 .dropping #pkIn,.dropping #pkNext,.dropping #pkDone{display:none}
+.on-gap #pkNext{display:none}
 .dropping #pkQ .no{opacity:.3}
 
 @media (max-width:1020px){.main{grid-template-columns:1fr}.ein{position:static}}
@@ -338,7 +366,7 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
   .wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
   .main{display:contents}
   #transport,.keys,.exportp,.hint,.phead,.instf,.esub,#nextBox,#palBtn,#themeBtn,h1,header .t,
-  .fhead .t,  #splitBtn,.lenbox,#rmBtn,#followBtn{display:none!important}
+  .fhead .t,  #muteBtn,#rmBtn,#followBtn{display:none!important}
   .ph{display:inline-block}
   header{flex:none;flex-wrap:nowrap;gap:6px;margin:6px 10px}
   header button{height:36px}
@@ -348,14 +376,14 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
   .panel{padding:0;margin:0;border-radius:0;border:0;background:transparent}
   .ton select{width:108px;height:36px;font-size:15px;font-weight:700}
   #progPanel{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 10px 10px}
-  .grid{gap:7px;margin:0}
-  .cell{min-height:78px;padding:2px 1px}
-  .cell .cp,.cell .fill{display:none}
-  .addcell{min-height:78px}
-  .seg .nm{font-size:16px}
+  .grid{--gb:var(--bg);gap:6px;margin:0}
+  .cell{padding:2px 1px}
+  .seg .nm{font-size:max(11px,calc(16px*var(--r)))}
   .picking header{display:none}
   .picking .seg svg{display:none}
-  .picking .cell,.picking .addcell,.picking .segs{min-height:30px}
+  .picking .plus{font-size:18px}
+  .picking .gap .more{visibility:hidden}
+  .picking .cell,.picking .addcell,.picking .seg{min-height:30px}
   .picking #progPanel{padding-top:8px}
   .picking #picker{display:block;flex:none;padding:8px 10px;background:var(--panel);border-top:1px solid var(--line)}
   .ein{display:contents}
@@ -465,18 +493,18 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
     <div class="panel" id="progPanel">
       <div class="phead">
         <span class="ttl">Progression</span>
-        <label class="field">Bars per row <select id="perRow"><option>2</option><option>3</option><option>4</option><option>6</option><option>8</option></select></label>
+        <span class="field">Size <button id="zoomOut" title="Smaller cards (−)">−</button><button id="zoomIn" title="Larger cards (+)">+</button></span>
         <span class="field">Transpose <button id="trDn" title="Everything down a semitone">−</button><button id="trUp" title="Everything up a semitone">+</button></span>
         <button id="clearChords" title="Remove every chord (undo with Ctrl+Z)">Clear</button>
       </div>
       <div class="grid" id="grid"></div>
-      <div class="hint">Click a chord to edit it, or just type a chord name (A–G starts one). <b>+</b> adds a bar. Drag a chord onto another to swap them, or between two bars to move it there; <b>⋯</b> has the rest. <b>Split</b> puts two chords in one bar; drag the dashed line between them to change how long each lasts, in eighth notes. An empty slot keeps the previous chord going.</div>
+      <div class="hint">Click a chord to edit it, or just type a chord name (A–G starts one). <b>+ bar</b> adds a bar. Every chord has its own card, and the line above spans a bar. Set a chord’s length in its <b>⋯</b> menu: time it frees up is silent and gets a <b>+</b> of its own, for another chord or a pause. <b>Mute</b> silences a chord and keeps its place. Drag a chord onto another to swap them, onto a <b>+</b> or between two to move it there.</div>
     </div>
 
     <div class="panel" id="picker">
       <div class="pk" id="pkR"></div>
       <div class="pk" id="pkQ"></div>
-      <div class="pkfoot"><input id="pkIn" type="text" placeholder="⌨ Type…" title="Type any chord name or step" maxlength="24" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" enterkeyhint="done"><button id="pkMode" title="Choose by note name or by step (I, ii, V…)">Steps</button><button id="pkNext" title="Add another bar and pick its chord">+ Next bar</button><button id="pkDone" class="primary">Done</button></div>
+      <div class="pkfoot"><input id="pkIn" type="text" placeholder="⌨ Type…" title="Type any chord name or step" maxlength="24" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" enterkeyhint="done"><button id="pkMode" title="Choose by note name or by step (I, ii, V…)">Steps</button><button id="pkPause" title="Put a pause here instead of a chord">Pause…</button><button id="pkNext" title="Add another bar and pick its chord">+ Next bar</button><button id="pkDone" class="primary">Done</button></div>
     </div>
 
     <div class="panel" id="editor"><div class="ein">
@@ -484,8 +512,7 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
 
         <input id="chordIn" type="text" spellcheck="false" autocomplete="off" maxlength="24" title="Chord name: C, Am7, F#m7b5, Bbmaj9, G7#9, Dsus4, C/E… or, with a tonic set, a step: IV, vi7, V7/V (Tab: next chord)">
         <div class="etools">
-          <button id="splitBtn" title="Split this chord in two (S)">Split</button>
-          <span class="lenbox" title="How long this chord lasts. Takes from, or gives to, its neighbour in the bar"><button id="lenDn">−</button><span id="lenTxt"></span><button id="lenUp">+</button></span>
+          <button id="muteBtn" title="Mute this chord: silence that keeps its place (S)">Mute</button>
           <button id="rmBtn" title="Remove this chord (X)">✕</button>
           <button id="hearBtn" title="Hear this voicing (H)">🔊</button>
         </div>
@@ -515,7 +542,7 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
 
   <div class="panel exportp">
     <div class="row">
-      <button id="exportPng" title="Download the progression as a vertical A4 page, in grayscale for printing or in colour">⤓ Export chart (A4)</button>
+      <button id="exportPng" title="Preview the progression as a vertical A4 page, then download it">⤓ Export chart (A4)…</button>
       <button id="exportJson" title="Download this project as a file you can import elsewhere">⤓ Export project</button>
       <button id="importJson" title="Open a project file exported from Chords">⤒ Import project</button>
       <span class="note" id="saveNote">Saved in this browser.</span>
@@ -532,8 +559,8 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
       <div><span class="kk"><kbd>Tab</kbd></span>While typing: on to the next slot</div>
       <div><span class="kk"><kbd>↑</kbd><kbd>↓</kbd></span>While typing: go through the chord types</div>
       <div><span class="kk"><kbd>←</kbd><kbd>→</kbd></span>Previous / next chord</div>
-      <div><span class="kk"><kbd>S</kbd></span>Split the chord in two</div>
-      <div><span class="kk"><kbd>X</kbd></span>Remove the chord</div>
+      <div><span class="kk"><kbd>S</kbd></span>Mute the chord; on free time, make it a pause</div>
+      <div><span class="kk"><kbd>X</kbd></span>Remove the chord, or an empty bar</div>
       <div><span class="kk"><kbd>Del</kbd></span>Clear the chord name</div>
       <div><span class="kk"><kbd>H</kbd></span>Hear the voicing</div>
       <div><span class="kk"><kbd>/</kbd></span>Find chord: name the notes on the neck</div>
@@ -541,6 +568,7 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
       <div><span class="kk"><kbd>↑</kbd><kbd>↓</kbd></span>Tempo ±1 BPM (with ⇧: ±5)</div>
       <div><span class="kk"><kbd>M</kbd></span>Metronome on / off</div>
       <div><span class="kk"><kbd>T</kbd></span>Tap tempo</div>
+      <div><span class="kk"><kbd>−</kbd><kbd>+</kbd></span>Chord card size</div>
       <div><span class="kk"><kbd>Ctrl/⌘</kbd><kbd>Z</kbd></span>Undo (<kbd>⇧</kbd> or <kbd>Y</kbd>: redo)</div>
       <div><span class="kk"><kbd>Ctrl/⌘</kbd><kbd>C</kbd><kbd>V</kbd></span>Copy / paste a chord with its voicing</div>
       <div><span class="kk"><kbd>Esc</kbd></span>Stop typing · close dialogs</div>
@@ -576,6 +604,17 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
     <div class="btns" id="palPresets"></div>
     <div class="palgrid" id="palGrid"></div>
     <div class="btns" style="justify-content:flex-end"><button id="palClose" class="primary">Done</button></div>
+  </div>
+</div>
+<div class="overlay" id="expDlg">
+  <div class="modal exp">
+    <div id="expPage"></div>
+    <div class="expside">
+      <div class="exprow"><span>Size</span><button id="expOut" title="Smaller charts (−)">−</button><button id="expIn" title="Larger charts (+)">+</button></div>
+      <small id="expInfo"></small>
+      <div class="exprow two"><button id="expGray" title="For printing">Grayscale</button><button id="expCol" title="The theme’s colours">Colours</button></div>
+      <div class="exprow two last"><button id="expClose">Close</button><button id="expGo" class="primary" title="A4 page, 300 dots per inch">⤓ PNG</button></div>
+    </div>
   </div>
 </div>
 <div id="menu"></div>
@@ -917,11 +956,12 @@ function pickAuto(list, ref, inst){
 }
 
 /* ---------------- settings & song ---------------- */
-// song.bars[i].segs = [{len (eighth notes), sym, v: {instrumentId: frets[]}}]; the lengths in a bar add up to 2 × beats per bar
-const DEF = {inst: 'uke-soprano', bpm: 90, bpb: 4, song: null, perRow: 4, metro: true, metroVol: 0.7, countIn: false, sound: 'chord', soundVol: 0.6,
-  overlay: 'chord', keyRoot: 0, keyScale: 'major', tonic: null, tonicMinor: false, labels: 'degree', follow: true, palette: {}};
+// song.bars[i].segs = [{len (eighth notes), sym, v: {instrumentId: frets[]}}]; the lengths in a bar add up to 2 × beats per bar.
+// No sym: free time, or with rest a pause. mute: a silent chord. song.gaps marks songs where free time is silent
+const DEF = {inst: 'uke-soprano', bpm: 90, bpb: 4, song: null, zoom: 1, metro: true, metroVol: 0.7, countIn: false, sound: 'chord', soundVol: 0.6,
+  overlay: 'chord', keyRoot: 0, keyScale: 'major', tonic: null, tonicMinor: false, labels: 'degree', follow: true, palette: {}, a4: null, a4Gray: true};
 const LS_KEY = 'chords.v1';
-const PROJ_KEYS = ['inst', 'bpm', 'bpb', 'song', 'perRow', 'metro', 'countIn', 'sound', 'overlay', 'keyRoot', 'keyScale', 'tonic', 'tonicMinor'];
+const PROJ_KEYS = ['inst', 'bpm', 'bpb', 'song', 'metro', 'countIn', 'sound', 'overlay', 'keyRoot', 'keyScale', 'tonic', 'tonicMinor'];
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch (e) { S = Object.assign({}, DEF); }
 const newPid = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -930,10 +970,42 @@ const barE = () => 2 * S.bpb;
 const nBars = () => S.song.bars.length;
 const totalE = () => nBars() * barE();
 const newSeg = (len, sym = '') => ({len, sym, v: {}});
-const makeSong = syms => ({bars: syms.map(x => ({segs: [newSeg(barE(), x)]}))});
+const makeSong = syms => ({gaps: true, bars: syms.map(x => ({segs: [newSeg(barE(), x)]}))});
+/* free time: a segment without a name. It is silent, and shows as a + card */
+const isGap = g => !g.sym.trim() && !g.rest, isRest = g => !g.sym.trim() && !!g.rest;
+const freeIn = segs => segs.reduce((a, g) => a + (isGap(g) ? g.len : 0), 0);
+/** Join free time that touches. `keep` (the selected segment) survives a join. Returns whether anything changed. */
+function tidyBar(b, keep){
+  const n = b.segs.length, out = [];
+  for (const g of b.segs) {
+    if (g.len <= 0) continue;
+    const p = out[out.length - 1];
+    if (isGap(g)) { delete g.mute; g.v = {}; }
+    if (g.sym.trim()) delete g.rest;
+    if (p && isGap(p) && isGap(g)) { if (g === keep) { g.len += p.len; out[out.length - 1] = g; } else p.len += g.len; }
+    else out.push(g);
+  }
+  b.segs = out;
+  return out.length !== n;
+}
+const tidy = keep => S.song.bars.map(b => tidyBar(b, keep)).some(Boolean);
+/** Songs from before free time was silent: an empty slot kept the chord before it going. Make that chord longer, or repeat it in the next bar. */
+function fillHeld(bars){
+  let last = null;
+  for (const b of bars) {
+    const out = [];
+    for (const g of b.segs) {
+      if (!isGap(g)) { const c = parseChord(g.sym); last = c && !c.bad ? g : null; }
+      else if (last && out.length) { out[out.length - 1].len += g.len; continue; }
+      else if (last) { g.sym = last.sym; g.v = JSON.parse(JSON.stringify(last.v)); last = g; }
+      out.push(g);
+    }
+    b.segs = out;
+  }
+}
 function normalizeBar(b, E){
   let segs = (b && Array.isArray(b.segs) ? b.segs : []).filter(g => g && typeof g === 'object')
-    .map(g => ({len: Math.max(1, Math.round(+g.len) || 1), sym: String(g.sym || ''), v: g.v && typeof g.v === 'object' ? g.v : {}}));
+    .map(g => ({len: Math.max(1, Math.round(+g.len) || 1), sym: String(g.sym || ''), v: g.v && typeof g.v === 'object' ? g.v : {}, ...(g.mute ? {mute: true} : {}), ...(g.rest ? {rest: true} : {})}));
   if (!segs.length) segs = [newSeg(E)];
   if (segs.length > E) segs = segs.slice(0, E);
   const sum = segs.reduce((a, g) => a + g.len, 0);
@@ -951,7 +1023,10 @@ function ensureSong(){
   if (!S.song || !Array.isArray(S.song.bars) || !S.song.bars.length) S.song = makeSong(['C', 'Am', 'F', 'G']);
   S.bpb = clamp(Math.round(S.bpb) || 4, 1, 12);
   S.song.bars = S.song.bars.slice(0, 64).map(b => normalizeBar(b, barE()));
+  if (!S.song.gaps) { fillHeld(S.song.bars); S.song.gaps = true; }
+  tidy();
   if (!S.palette || typeof S.palette !== 'object') S.palette = {};
+  if (S.palette.scale === '#555555') S.palette.scale = '#b4b4b4';      // the Original preset's old scale dots, too dark to see
   if (!SCALES[S.keyScale]) S.keyScale = 'major';
   if (!Number.isInteger(S.tonic) || S.tonic < 0 || S.tonic > 11) S.tonic = null;
   S.tonicMinor = !!S.tonicMinor;
@@ -968,19 +1043,16 @@ function saveNow(){
 function save(){ clearTimeout(saveT); saveT = setTimeout(saveNow, 300); }
 
 /* ---------------- timeline: every slot with the chord it sounds ---------------- */
-// item = {bar, si, start (eighth), len, seg, src: the segment whose chord sounds here (itself, or an earlier one carried over), srcBar, c, bad}
+// item = {bar, si, start (eighth), len, seg, src: the segment when it holds a readable chord, c: that chord, bad, own, mute}
 let flatC = null;
 function flat(){
   if (flatC) return flatC;
   const out = [], E = barE();
-  let last = null;
   S.song.bars.forEach((b, bi) => {
     let t = bi * E;
     b.segs.forEach((g, si) => {
-      const c = parseChord(g.sym), bad = !!(c && c.bad);
-      if (c && !bad) last = {seg: g, bar: bi, c};
-      else if (bad) last = null;
-      out.push({bar: bi, si, start: t, len: g.len, seg: g, src: last ? last.seg : null, srcBar: last ? last.bar : -1, c: last ? last.c : null, bad, own: !!(c && !bad)});
+      const c = parseChord(g.sym), bad = !!(c && c.bad), own = !!(c && !bad);
+      out.push({bar: bi, si, start: t, len: g.len, seg: g, src: own ? g : null, c: own ? c : null, bad, own, mute: own && !!g.mute});
       t += g.len;
     });
   });
@@ -1090,7 +1162,7 @@ const ROLES = [
   ['root', 'R', 'Root', 'triad'], ['third', '3', '3rd', 'triad · major or minor'], ['fifth', '5', '5th', 'triad · also ♭5 and ♯5'],
   ['seventh', '7', '7th', 'colour · ♭7, maj7, dim7'], ['sixth', '6', '6th', 'colour'], ['ninth', '9', '9th', 'colour · also 2 (sus2), ♭9, ♯9'],
   ['eleventh', '11', '11th', 'colour · also 4 (sus4), ♯11'], ['thirteenth', '13', '13th', 'colour · also ♭13'],
-  ['scale', '·', 'Scale notes', 'the faint dots of the scale'], ['other', '?', 'Other notes', 'played notes outside the chord'],
+  ['scale', '·', 'Scale notes', 'the small dots of the scale'], ['other', '?', 'Other notes', 'played notes outside the chord'],
 ];
 const hx = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
 const mixC = (a, b, t) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
@@ -1099,11 +1171,11 @@ let themeV = null;
 /** Colours that sit well with the theme: a warm triad (root red, 3rd orange, 5th yellow) and cool colour notes. */
 function themePalette(v){
   return {root: v.rec, third: v.arm, fifth: v.warn, seventh: v.solo, sixth: v.play, ninth: v.loop,
-    eleventh: mixC(v.loop, v.rec, .5), thirteenth: mixC(v.rec, v.text, .45), scale: v.line2, other: v.dim};
+    eleventh: mixC(v.loop, v.rec, .5), thirteenth: mixC(v.rec, v.text, .45), scale: mixC(v.dim, v.text, .5), other: v.dim};
 }
 const PRESETS = [
   {name: 'Match theme', pal: () => ({})},
-  {name: 'Original', pal: () => ({root: '#ff930a', third: '#f24b04', fifth: '#884ab2', seventh: '#43fff9', sixth: '#23cbf1', ninth: '#0076d7', eleventh: '#5e0bc4', thirteenth: '#c03fd6', scale: '#555555', other: '#888888'})},
+  {name: 'Original', pal: () => ({root: '#ff930a', third: '#f24b04', fifth: '#884ab2', seventh: '#43fff9', sixth: '#23cbf1', ninth: '#0076d7', eleventh: '#5e0bc4', thirteenth: '#c03fd6', scale: '#b4b4b4', other: '#888888'})},
   {name: 'Spectrum', pal: () => ({root: '#e53935', third: '#fb8c00', fifth: '#fdd835', seventh: '#43a047', sixth: '#00acc1', ninth: '#1e88e5', eleventh: '#8e24aa', thirteenth: '#d81b60'})},
   {name: 'Triad focus', pal: () => { const g = mixC(themeV.dim, themeV.panel, .25); return {seventh: g, sixth: g, ninth: g, eleventh: g, thirteenth: g}; }},
 ];
@@ -1151,8 +1223,14 @@ window.addEventListener('storage', e => { if (e.key === JT.KEY) applyTheme(); })
 
 /* ---------------- drawing: chord shapes ---------------- */
 const cssCol = role => `var(--r-${role})`;
+/** Scale notes of a small chart, as small dots on the frets the shape leaves free. */
+function scaleDots(inst, sc, fr, lo, nf, px, py, r){
+  let o = '';
+  if (sc) inst.tuning.forEach((m, s) => { for (let f = lo; f < lo + nf; f++) if (fr[s] !== f && sc.set.has(mod(m + f, 12))) o += `<circle cx="${px(f)}" cy="${py(s)}" r="${r}" fill="var(--r-scale)"/>`; });
+  return o;
+}
 /** Small chord box for the timeline: strings across (string 1 on top), 4 frets wide. Returns {W, H, body}. */
-function miniParts(inst, c, fr, col = cssCol, ink = 'var(--dim)', line = 'var(--line2)'){
+function miniParts(inst, c, fr, sc, col = cssCol, ink = 'var(--dim)', line = 'var(--line2)'){
   const n = inst.tuning.length, fretted = fr.filter(f => f > 0);
   const mx = fretted.length ? Math.max(...fretted) : 0, mn = fretted.length ? Math.min(...fretted) : 0;
   const lo = mx <= 4 ? 1 : mn, nf = Math.max(4, mx - lo + 1);
@@ -1163,6 +1241,7 @@ function miniParts(inst, c, fr, col = cssCol, ink = 'var(--dim)', line = 'var(--
   for (let s = 0; s < n; s++) o += `<line x1="${x0}" x2="${x0 + nf * SW}" y1="${y(s)}" y2="${y(s)}" stroke="${line}" stroke-width="1"/>`;
   for (let k = 0; k <= nf; k++) o += `<line x1="${x0 + k * SW}" x2="${x0 + k * SW}" y1="${T}" y2="${T + RH * (n - 1)}" stroke="${line}" stroke-width="${k === 0 && lo === 1 ? 3 : 1}"/>`;
   if (lo > 1) o += `<text x="${LX - 2}" y="${T + RH * (n - 1) / 2}" font-size="9" fill="${ink}" text-anchor="end" dominant-baseline="central" font-family="system-ui,sans-serif">${lo}</text>`;
+  o += scaleDots(inst, sc, fr, lo, nf, f => x0 + (f - lo + .5) * SW, y, 1.5);
   fr.forEach((f, s) => {
     const yy = y(s);
     if (f === null || f === undefined) { o += `<text x="${LX + OX / 2}" y="${yy}" font-size="8" fill="${ink}" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif">×</text>`; return; }
@@ -1172,25 +1251,26 @@ function miniParts(inst, c, fr, col = cssCol, ink = 'var(--dim)', line = 'var(--
   });
   return {W, H, body: o};
 }
-const miniSVG = (inst, c, fr) => { const p = miniParts(inst, c, fr); return `<svg viewBox="0 0 ${p.W} ${p.H}" xmlns="http://www.w3.org/2000/svg">${p.body}</svg>`; };
+const miniSVG = (inst, c, fr) => { const p = miniParts(inst, c, fr, scaleSet(c)); return `<svg viewBox="0 0 ${p.W} ${p.H}" xmlns="http://www.w3.org/2000/svg">${p.body}</svg>`; };
 
-/** Chart for a progression tile: drawn to fill it. `narrow` is for bars shared by several chords: taller, and only as many frets as the shape needs. */
-function tileSVG(inst, c, fr, narrow){
+/** Chart for a progression tile: drawn to fill it. */
+function tileSVG(inst, c, fr){
   const n = inst.tuning.length, fretted = fr.filter(f => f > 0);
   const mx = fretted.length ? Math.max(...fretted) : 0, mn = fretted.length ? Math.min(...fretted) : 0;
-  const lo = mx <= 4 ? 1 : mn, nf = Math.max(narrow ? 3 : 4, mx - lo + 1);
-  const SW = narrow ? 13 : 17, RH = (narrow ? 60 : 42) / Math.max(3, n - 1), r = Math.min(SW * .42, RH * .47, 6), T = r + 1;
+  const lo = mx <= 4 ? 1 : mn, nf = Math.max(4, mx - lo + 1);
+  const SW = 17, RH = 42 / Math.max(3, n - 1), r = Math.min(SW * .42, RH * .47, 6), T = r + 1;
   const x0 = lo > 1 ? 20 : 12, W = x0 + nf * SW + 1.5, H = T * 2 + RH * (n - 1), y = s => T + RH * (n - 1 - s), ox = x0 - r - 1.5;
   let o = '';
   for (let s = 0; s < n; s++) o += `<path d="M${x0} ${y(s)}H${x0 + nf * SW}" stroke="var(--line2)"/>`;
   for (let k = 0; k <= nf; k++) o += `<path d="M${x0 + k * SW} ${T}V${H - T}" stroke="var(--${k || lo > 1 ? 'line2' : 'dim'})" stroke-width="${k || lo > 1 ? 1 : 3}"/>`;
   if (lo > 1) o += `<text x="0" y="${H / 2}" font-size="11" font-weight="700" fill="var(--text)" dominant-baseline="central">${lo}</text>`;
+  o += scaleDots(inst, scaleSet(c), fr, lo, nf, f => x0 + (f - lo + .5) * SW, y, 1.9);
   fr.forEach((f, s) => {
     if (f === null || f === undefined) { o += `<path d="M${ox - 2.5} ${y(s) - 2.5}l5 5m0 -5l-5 5" stroke="var(--dim)" stroke-width="1.4"/>`; return; }
     const t = c ? toneAt(c, inst.tuning[s] + f) : null, cl = cssCol(t ? t.role : 'other');
     o += f ? `<circle cx="${x0 + (f - lo + .5) * SW}" cy="${y(s)}" r="${r}" fill="${cl}"/>` : `<circle cx="${ox}" cy="${y(s)}" r="${Math.min(r - 1, 4)}" fill="none" stroke="${cl}" stroke-width="2"/>`;
   });
-  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:calc(${W}px*var(--z))" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;
 }
 
 const FW = [0]; for (let k = 1; k <= 24; k++) FW.push(64 * Math.pow(0.955, k - 1));   // fret widths shrink up the neck, a little
@@ -1206,10 +1286,9 @@ function neckSVG(inst, c, fr, sc){
   let o = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
   o += `<rect x="${nut}" y="${TOP}" width="${X[F] - nut}" height="${RH * n}" rx="3" fill="var(--panel2)"/>`;
   for (const m of inst.marks) if (m <= F) {
-    const x = cx(m);
-    if (m % 12 === 0) o += `<circle cx="${x}" cy="${TOP + RH * n * .25}" r="4.5" fill="var(--line)"/><circle cx="${x}" cy="${TOP + RH * n * .75}" r="4.5" fill="var(--line)"/>`;
-    else o += `<circle cx="${x}" cy="${TOP + RH * n / 2}" r="4.5" fill="var(--line)"/>`;
-    o += `<text x="${x}" y="${bb + 15}" font-size="11" fill="var(--dim)" text-anchor="middle">${m}</text>`;
+    // position markers shade the whole fret: a dot would look like a note
+    o += `<rect x="${X[m - 1]}" y="${TOP}" width="${FW[m]}" height="${RH * n}" fill="var(--line2)" opacity="${m % 12 ? .4 : .75}"/>`;
+    o += `<text x="${cx(m)}" y="${bb + 16}" font-size="12.5" font-weight="700" fill="var(--dim)" text-anchor="middle">${m}</text>`;
   }
   for (let k = 1; k <= F; k++) o += `<line x1="${X[k]}" x2="${X[k]}" y1="${TOP}" y2="${bb}" stroke="var(--line2)" stroke-width="2"/>`;
   o += `<line x1="${nut}" x2="${nut}" y1="${TOP - 1}" y2="${bb + 1}" stroke="var(--dim)" stroke-width="5" stroke-linecap="round"/>`;
@@ -1231,7 +1310,7 @@ function neckSVG(inst, c, fr, sc){
       const pc = mod(tun[s] + f, 12), on = !!fr && fr[s] === f, t = c ? toneAt(c, pc) : null, x = cx(f), y = ry(s);
       if (t) o += dot(x, y, t.role, label(t, pc), on);
       else if (on) o += dot(x, y, 'other', c ? label(null, pc) : '', true);
-      else if (sc && sc.set.has(pc)) o += `<circle cx="${x}" cy="${y}" r="4" fill="var(--r-scale)"/>`;
+      else if (sc && sc.set.has(pc)) o += `<circle cx="${x}" cy="${y}" r="6" fill="var(--r-scale)" stroke="var(--panel2)" stroke-width="2.5"/>`;
     }
     if (fr && (fr[s] === null || fr[s] === undefined)) o += `<text x="${cx(0)}" y="${ry(s)}" font-size="17" fill="var(--dim)" text-anchor="middle" dominant-baseline="central">×</text>`;
   }
@@ -1244,35 +1323,52 @@ function neckSVG(inst, c, fr, sc){
 }
 
 /* ---------------- progression grid ---------------- */
-let sel = {bar: 0, seg: 0}, segEls = [], cellEls = [];
+let sel = {bar: 0, seg: 0}, segEls = [], fillEls = [], curEl = null;
 function selItem(){
   const f = flat();
   let it = f.find(x => x.bar === sel.bar && x.si === sel.seg);
   if (!it) { it = f.find(x => x.bar === Math.min(sel.bar, nBars() - 1)) || f[0]; sel = {bar: it.bar, seg: it.si}; }
   return it;
 }
+/** Card size: S.zoom scales the chart and text inside the cards. The row takes one more card as soon as all of them have room at that size. */
+const CHART = 81.5, GAP = 6, zoomBase = () => isPhone() ? .9 : 1.35;
+const gridRoom = () => Math.max(120, $('#grid').clientWidth);
+const zoomMax = () => Math.max(1, (gridRoom() - 10) / CHART / zoomBase()), ZOOM_MIN = .55;
+let gridCols = 4;
+function sizeCards(){
+  const r = clamp(+S.zoom || 1, ZOOM_MIN, zoomMax()), z = r * zoomBase(), room = gridRoom(), de = document.documentElement.style;
+  gridCols = Math.max(1, Math.floor((room + GAP) / (CHART * z + (isPhone() ? 8 : 12) + GAP)));
+  de.setProperty('--r', r.toFixed(3)); de.setProperty('--z', z.toFixed(3));
+  $('#grid').classList.toggle('tight', (room + GAP) / gridCols - GAP < 78);
+  $('#zoomOut').disabled = r <= ZOOM_MIN + .001; $('#zoomIn').disabled = r >= zoomMax() - .001;
+  return gridCols;
+}
+let zoomedAt = 0;
+function zoomCards(d){
+  S.zoom = clamp(clamp(+S.zoom || 1, ZOOM_MIN, zoomMax()) * Math.pow(1.1, d), ZOOM_MIN, zoomMax());
+  if (Math.abs(S.zoom - 1) < .04) S.zoom = 1;
+  zoomedAt = performance.now();
+  renderGrid(); save();
+  const e = segEls[sel.bar] && segEls[sel.bar][sel.seg]; if (e && isPhone()) e.closest('.cell').scrollIntoView({block: 'nearest'});
+}
 function renderGrid(){
-  const g = $('#grid'), inst = curInst(), E = barE();
-  const cols = !isPhone() ? S.perRow : LAND.matches ? 3 : Math.min(4, S.perRow);
+  const g = $('#grid'), inst = curInst();
+  const cols = sizeCards();
   g.style.gridTemplateColumns = `repeat(${cols}, minmax(0,1fr))`;
   const items = flat(), cur = selItem();
-  let h = '';
-  S.song.bars.forEach((b, bi) => {
-    h += `<div class="cell${b.segs.length > 1 ? " multi" : ""}"${b.segs.length > 2 && cols > 1 ? " style=\"grid-column:span 2\"" : ""} data-bar="${bi}"><div class="cp">${'<i></i>'.repeat(S.bpb)}</div><div class="segs">`;
-    b.segs.forEach((sg, si) => {
-      const it = items.find(x => x.bar === bi && x.si === si);
-      const cls = ['seg', it.own ? '' : 'cont', it.bad ? 'bad' : '', it === cur ? 'sel' : ''].join(' ');
-      const name = it.own || it.bad ? esc(sg.sym.trim()) : it.src ? esc(it.src.sym.trim()) : '·';
-      const fr = voicingOf(it);
-      h += `<div class="${cls}" data-seg="${si}" style="flex-grow:${sg.len}" title="${sg.len} eighth${sg.len > 1 ? 's' : ''}${it.own || it.bad ? '' : it.src ? ' · ' + esc(it.src.sym.trim()) + ' continues' : ''}">${si ? '<i class="hdl" title="Drag to change the lengths"></i>' : ''}<div class="hd"><div class="nm">${name}</div><button class="more" tabindex="-1" title="Insert, split, duplicate, remove…">⋯</button>${hasTonic() && it.src ? `<div class="st">${stepOf(it.src.sym)}</div>` : ""}</div>${fr && it.c && (it.own || si === 0) ? tileSVG(inst, it.c, fr, b.segs.length > 1) : ''}</div>`;
-    });
-    h += `</div><div class="fill"></div></div>`;
-  });
-  g.innerHTML = h + `<button class="addcell" id="addBar" title="Add a bar"${nBars() >= 64 ? " disabled" : ""}>+</button>`;
+  // one card per chord, all the same size; the line above the cards spans a bar, open-ended where the bar runs on to the next row
+  g.classList.toggle('shared', S.song.bars.some(b => b.segs.length > 1));
+  g.innerHTML = items.map((it, i) => {
+    const n = S.song.bars[it.bar].segs.length, end = it.si === n - 1, gap = isGap(it.seg), rest = isRest(it.seg), fr = voicingOf(it);
+    const cls = ['seg', it.bad ? 'bad' : '', it.mute ? 'mute' : '', it === cur ? 'sel' : ''].join(' ');
+    return `<div class="cell${gap ? ' gap' : ''}" data-bar="${it.bar}"><div class="bl${it.si ? '' : ' b0'}${end ? ' b1' : i % cols < cols - 1 ? ' on' : ''}"><div class="fill"></div>${n > 1 ? `<span>${fmtLen(it.len).replace(' ', '<i> ')}</i></span>` : ''}</div>` +
+      `<div class="${cls}" data-seg="${it.si}" title="Bar ${it.bar + 1} · ${fmtLen(it.len)}${gap ? ' free. Click to add a chord' : it.mute ? ' · muted' : rest ? ' · pause' : ''}"><div class="hd"><div class="nm">${esc(it.seg.sym.trim())}</div><button class="more" tabindex="-1" title="${gap ? 'Insert or remove a bar…' : 'Length, mute, insert, duplicate, remove…'}">⋯</button>${hasTonic() && it.src ? `<div class="st">${stepOf(it.src.sym)}</div>` : ''}</div>` +
+      `${gap ? '<div class="plus">+</div>' : fr && it.c ? tileSVG(inst, it.c, fr) : ''}${it.mute || rest ? `<svg class="rest" viewBox="-1 -1 11 23">${restPath()}</svg>` : ''}</div></div>`;
+  }).join('') + `<button class="addcell" id="addBar" title="Add a bar"${nBars() >= 64 ? ' disabled' : ''}>+ bar</button>`;
   fitHeads();
-  cellEls = [...g.querySelectorAll('.cell')].map(el => ({el, fill: el.querySelector('.fill'), pips: [...el.querySelectorAll('.cp i')]}));
-  segEls = cellEls.map(c => [...c.el.querySelectorAll('.seg')]);
-  nowEl = null; lastBar = -2;
+  segEls = S.song.bars.map(() => []); fillEls = S.song.bars.map(() => []);
+  g.querySelectorAll('.cell').forEach((el, i) => { const it = items[i]; segEls[it.bar][it.si] = el.querySelector('.seg'); fillEls[it.bar][it.si] = el.querySelector('.fill'); });
+  nowEl = curEl = null; lastBar = -2;
   $('#dBars').textContent = '/ ' + nBars();
 }
 /** Name left, step right, always on one row: shrink both just enough when they don't fit. */
@@ -1295,6 +1391,7 @@ function markSel(){
   if (e) e.classList.add('sel');
 }
 function selectSeg(bar, si, user){
+  if (user) { const g = S.song.bars[bar].segs[si]; if (tidy(g)) { flatC = null; selectObj(g); ({bar, seg: si} = sel); renderGrid(); } }
   sel = {bar, seg: si};
   markSel(); renderEditor();
   if (user) {
@@ -1314,7 +1411,9 @@ const PHONE = matchMedia('(max-width:600px),(max-height:500px) and (max-width:96
 const isPhone = () => PHONE.matches;
 
 /* ---------------- editor ---------------- */
-const fmtLen = len => { const b = len / 2; return (b === Math.floor(b) ? b : (Math.floor(b) ? Math.floor(b) : '') + '½') + ' beat' + (b === 1 ? '' : 's'); };
+/** A quarter rest, 9 wide and 21 high. */
+const restPath = (col = 'currentColor') => `<path d="M2.2 0L7.6 6.6C5.6 8.8 5.6 10.4 8.4 14.2C5.2 13.2 3.4 15.4 6 20.4C1 17.6.6 12.6 5 12.6L.8 7.6C3.4 5.4 3.6 3.2 2.2 0Z" fill="${col}"/>`;
+const fmtLen = len => { const b = len / 2; return (b === Math.floor(b) ? b : (Math.floor(b) ? Math.floor(b) : '') + '½') + ' beat' + (b <= 1 ? '' : 's'); };
 /** How much a tone matters to the chord's colour: 'key' (3rd or sus note, 6th/7th, altered 5th, the top or altered extensions), 'mid' (root, or a tone named as the bass), 'low' (plain 5th, extensions in between). */
 function toneRank(c, t){
   const EXT = ['ninth', 'eleventh', 'thirteenth'], ext = c.tones.filter(x => EXT.includes(x.role)), third = c.tones.some(x => x.role === 'third');
@@ -1328,11 +1427,10 @@ function toneRank(c, t){
   return tonePc(c, t) === c.bass ? 'mid' : 'low';
 }
 function renderEditor(){
-  const it = selItem(), inst = curInst(), seg = it.seg, bar = S.song.bars[it.bar];
+  const it = selItem(), inst = curInst(), seg = it.seg;
   const ci = $('#chordIn');
   if (document.activeElement !== ci) ci.value = seg.sym;
   ci.classList.toggle('bad', it.bad);
-  ci.placeholder = it.own || !it.src ? 'Type a chord' : it.src.sym.trim() + ' …';
   let c = it.c, fr = voicingOf(it), sc = scaleSet(c), cands = null;
   if (finding) {
     // find mode: the neck holds a free shape; colour it as the hovered (or best) name
@@ -1357,12 +1455,11 @@ function renderEditor(){
   let sub = `Bar ${it.bar + 1} · ${fmtLen(it.len)} from beat ${b0 % 1 ? Math.floor(b0) + '&' : b0}`;
   if (finding) sub = `Finding a chord · pick a name below to put it, with this shape, in bar ${it.bar + 1}. Nothing changes until you do`;
   else if (it.bad) sub += ` · can't read “${esc(seg.sym.trim())}”. Try C, Am7, F#m7b5, Bbmaj9, G7#9, Dsus4, C/E`;
-  else if (!it.own && it.src) sub += ` · ${esc(it.src.sym.trim())} carries on from bar ${it.srcBar + 1}. Change the shape here to give this slot its own`;
-  else if (!it.src) sub += ' · no chord yet. Type one, or use 🔍 Find chord to name a shape';
+  else if (isRest(seg)) sub += ' · pause';
+  else if (!it.src) sub = sub.replace(' from ', ' free from ') + ' · type a chord to fill it, or use 🔍 Find chord to name a shape';
+  else if (it.mute) sub += ' · muted';
   $('#eSub').innerHTML = sub;
-  $('#lenTxt').textContent = fmtLen(it.len);
-  $('#lenDn').disabled = $('#lenUp').disabled = bar.segs.length < 2;
-  $('#splitBtn').disabled = it.len < 2;
+  $('#muteBtn').disabled = it.bad; $('#muteBtn').classList.toggle('on', it.mute || isRest(seg)); $('#muteBtn').textContent = it.src || it.bad ? 'Mute' : 'Pause';
   const nw = $('.neckwrap'), nx = nw.scrollLeft;
   $('#neck').innerHTML = neckSVG(inst, c, fr, sc);
   fitNeck(it, fr, nx);
@@ -1420,8 +1517,6 @@ const curSeg = () => selItem().seg;
 function setVoicing(fr, hear = true){
   const it = selItem(); if (!it.src) return;
   remember();
-  // a slot that only carries an earlier chord gets its own copy, so the earlier one keeps its shape
-  if (!it.own) { it.seg.sym = it.src.sym; it.seg.v = {}; }
   it.seg.v[curInst().id] = fr.slice();
   songChanged();
   if (hear && S.sound !== 'off') strumNow(fr);
@@ -1470,36 +1565,59 @@ function neckClick(s, f){
   setVoicing(fr, false);
   if (fr[s] !== null && fr[s] !== undefined) pluckNow(inst.tuning[s] + fr[s]);
 }
-function split(){
-  const it = selItem(); if (it.len < 2) return;
-  remember();
-  const segs = S.song.bars[it.bar].segs, a = Math.ceil(it.len / 2);
-  it.seg.len = a;
-  segs.splice(it.si + 1, 0, newSeg(it.len - a));
-  sel = {bar: it.bar, seg: it.si + 1};
-  songChanged();
+/** Empty a slot: its time becomes free, nothing else in the bar moves. */
+function vacate(seg){
+  const b = barOf(seg), g = newSeg(seg.len);
+  b.segs[b.segs.indexOf(seg)] = g;
+  return g;
 }
+const barOf = seg => S.song.bars.find(b => b.segs.includes(seg));
+function clearSym(){ const it = selItem(); if (isGap(it.seg)) return; remember(); finishMove(vacate(it.seg)); }
+/** Remove the selected chord; on free time, remove the bar if nothing is in it. */
 function removeSeg(){
-  const it = selItem(), segs = S.song.bars[it.bar].segs;
-  remember();
-  if (segs.length === 1) { it.seg.sym = ''; it.seg.v = {}; }
-  else {
-    segs.splice(it.si, 1);
-    const to = it.si > 0 ? it.si - 1 : 0;
-    segs[to].len += it.len;
-    sel = {bar: it.bar, seg: to};
-  }
-  songChanged();
+  const it = selItem();
+  if (!isGap(it.seg)) clearSym();
+  else if (S.song.bars[it.bar].segs.every(isGap) && nBars() > 1) removeBar();
 }
-function clearSym(){ const it = selItem(); if (!it.seg.sym) return; remember(); it.seg.sym = ''; it.seg.v = {}; songChanged(); }
-function changeLen(d){
-  const it = selItem(), segs = S.song.bars[it.bar].segs; if (segs.length < 2) return;
-  const nb = segs[it.si + 1] || segs[it.si - 1];
-  if (d > 0 && nb.len <= 1) return;
-  if (d < 0 && it.seg.len <= 1) return;
+function removeBar(){
+  const it = selItem();
   remember();
-  it.seg.len += d; nb.len -= d;
-  songChanged();
+  if (nBars() === 1) S.song.bars[0].segs = [newSeg(barE())]; else S.song.bars.splice(it.bar, 1);
+  sel = {bar: Math.min(it.bar, nBars() - 1), seg: 0};
+  finishMove();
+  toast('Bar removed. Undo brings it back');
+}
+/** A pause of `n` eighths at the start of the selected free time. */
+function addPause(n){
+  const it = selItem(); if (!isGap(it.seg)) return;
+  $('#chordIn').blur(); closePicker();
+  remember();
+  if (n < it.len) S.song.bars[it.bar].segs.splice(it.si + 1, 0, newSeg(it.len - n));
+  it.seg.len = n; it.seg.rest = true;
+  finishMove(it.seg);
+}
+/** Length buttons, in beats, for up to `max` eighths. */
+const lenChips = (on, max, act) => ({cols: barE() > 8 ? 6 : barE() > 6 ? 4 : barE() > 4 ? 3 : 4, chips: Array.from({length: barE()}, (_, i) => ({label: fmtLen(i + 1).split(' ')[0], on: on === i + 1, disabled: i + 1 > max, act: () => act(i + 1)}))});
+const pauseMenu = anchor => openMenu(anchor, [{head: 'Pause · length in beats'}, lenChips(0, selItem().len, addPause)]);
+function toggleMute(){
+  const it = selItem();
+  if (isGap(it.seg)) { addPause(it.len); return; }
+  if (isRest(it.seg)) { clearSym(); return; }
+  if (!it.own) return; remember(); if (it.seg.mute) delete it.seg.mute; else it.seg.mute = true; songChanged();
+}
+/** Use up `n` of a bar's free time, from the gap right after position i first, then from the ones before it. */
+function takeFree(segs, i, n){
+  for (const g of [...segs.slice(i + 1), ...segs.slice(0, i).reverse()]) if (isGap(g)) { const t = Math.min(n, g.len); g.len -= t; n -= t; }
+}
+const maxLen = it => it.len + freeIn(S.song.bars[it.bar].segs);
+/** Make the selected chord `n` eighths long. Shorter leaves free time after it, longer takes the bar's free time; the other chords keep their lengths. */
+function setLen(n){
+  const it = selItem(), segs = S.song.bars[it.bar].segs, i = it.si;
+  n = clamp(n, 1, maxLen(it)); if (isGap(it.seg) || n === it.len) return;
+  remember();
+  if (n < it.len) segs.splice(i + 1, 0, newSeg(it.len - n)); else takeFree(segs, i, n - it.len);
+  it.seg.len = n;
+  finishMove(it.seg);
 }
 function setBars(v){
   const n = clamp(Math.round(v) || nBars(), 1, 64);
@@ -1551,89 +1669,79 @@ function pasteChord(){ if (!clip) return; const it = selItem(); remember(); it.s
 
 /* ---------------- arranging: add, move, swap, remove ---------------- */
 const cloneV = v => JSON.parse(JSON.stringify(v));
-/** Change the order of things without changing what any slot plays: a slot that was holding an earlier chord gets its own copy if that chord is no longer the one before it. */
-function rearrange(fn){
-  remember();
-  const held = new Map(flat().filter(i => !i.own && !i.bad && i.src).map(i => [i.seg, {src: i.src, sym: i.src.sym, v: cloneV(i.src.v)}]));
-  fn();
-  flatC = null;
-  const alias = new Map();
-  for (let i = 0; i < flat().length; i++) {
-    const it = flat()[i], h = held.get(it.seg);
-    if (!h || it.src === h.src || (it.src && alias.get(h.src) === it.src)) continue;
-    it.seg.sym = h.sym; it.seg.v = h.v; alias.set(h.src, it.seg); flatC = null;
-  }
-}
 function selectObj(seg){ S.song.bars.forEach((b, bi) => b.segs.forEach((g, si) => { if (g === seg) sel = {bar: bi, seg: si}; })); }
 function finishMove(seg){
+  tidy(seg);
   if (seg) selectObj(seg);
   songChanged(true);
   const e = segEls[sel.bar] && segEls[sel.bar][sel.seg]; if (e) e.scrollIntoView({block: 'nearest'});
 }
+/** A bar that starts with `seg` and is free after it. */
+const barWith = seg => ({segs: seg.len < barE() ? [seg, newSeg(barE() - seg.len)] : [seg]});
 /** Put a new bar at index `at` (default: the end) and start choosing its chord. */
 function addBar(at = nBars()){
   if (nBars() >= 64) { toast('64 bars is the most a progression can have'); return; }
   const seg = newSeg(barE());
   finding = null;
-  rearrange(() => S.song.bars.splice(at, 0, {segs: [seg]}));
+  remember();
+  S.song.bars.splice(at, 0, {segs: [seg]});
   finishMove(seg);
   enterChord();
-  $('#grid').querySelectorAll('.cell')[sel.bar].scrollIntoView({block: 'nearest'});
+  segEls[sel.bar][sel.seg].closest('.cell').scrollIntoView({block: 'nearest'});
 }
+/** The free time right after a chord, when a copy of it fits there. */
+function roomAfter(it){ const g = S.song.bars[it.bar].segs[it.si + 1]; return g && isGap(g) && g.len >= it.len ? g : null; }
+/** Copy the chord into the free time after it, or else into a new bar. */
 function duplicateSel(){
-  if (nBars() >= 64) return;
-  const it = selItem(), seg = newSeg(barE(), it.src ? it.src.sym : '');
-  if (it.src) seg.v = cloneV(it.src.v);
-  rearrange(() => S.song.bars.splice(it.bar + 1, 0, {segs: [seg]}));
+  const it = selItem(), room = roomAfter(it); if ((!it.src && !isRest(it.seg)) || (!room && nBars() >= 64)) return;
+  const seg = {...newSeg(it.len, it.seg.sym), v: cloneV(it.seg.v), ...(it.mute ? {mute: true} : {}), ...(isRest(it.seg) ? {rest: true} : {})};
+  remember();
+  if (room) { room.len -= seg.len; S.song.bars[it.bar].segs.splice(it.si + 1, 0, seg); }
+  else S.song.bars.splice(it.bar + 1, 0, barWith(seg));
   finishMove(seg);
 }
-/** Take a slot out of its bar; its neighbour gets the time. The last one takes the bar with it. */
-function liftSeg(seg){
-  const bi = S.song.bars.findIndex(b => b.segs.includes(seg)), segs = S.song.bars[bi].segs, si = segs.indexOf(seg);
-  if (segs.length === 1) { S.song.bars.splice(bi, 1); return; }
-  segs.splice(si, 1);
-  segs[Math.max(0, si - 1)].len += seg.len;
-}
-function removeSel(){
-  const it = selItem();
-  if (nBars() === 1 && S.song.bars[0].segs.length === 1) { clearSym(); return; }
-  rearrange(() => liftSeg(it.seg));
-  finishMove();
-  toast('Removed. Undo brings it back');
-}
-/** target: {bar, at: bar index to insert before} or {swap: seg} */
+const aloneIn = (b, seg) => b.segs.every(g => g === seg || isGap(g));
+/** target: {at: bar index to insert before}, {bar, si: place inside that bar}, {gap: free time to go into} or {swap: seg} */
 function dropSeg(seg, target){
-  rearrange(() => {
-    if (target.swap) {
-      const o = target.swap, A = S.song.bars.find(b => b.segs.includes(seg)).segs, B = S.song.bars.find(b => b.segs.includes(o)).segs;
-      const i = A.indexOf(seg), j = B.indexOf(o);
-      A[i] = o; B[j] = seg; [seg.len, o.len] = [o.len, seg.len];
-    } else {
-      const next = S.song.bars[target.at];          // stays valid while the list shifts
-      liftSeg(seg);
-      seg.len = barE();
-      const at = next ? S.song.bars.indexOf(next) : nBars();
-      S.song.bars.splice(at, 0, {segs: [seg]});
-    }
-  });
+  remember();
+  const from = barOf(seg);
+  if (target.swap) {
+    const o = target.swap, A = from.segs, B = barOf(o).segs, i = A.indexOf(seg), j = B.indexOf(o);
+    A[i] = o; B[j] = seg; [seg.len, o.len] = [o.len, seg.len];
+  } else if (target.gap) {
+    const g = target.gap, to = barOf(g), segs = to.segs;
+    if (to === from && seg.len > g.len) { const i = segs.indexOf(seg), j = segs.indexOf(g); segs[i] = g; segs[j] = seg; }   // trade places, so it keeps its length
+    else { vacate(seg); seg.len = Math.min(seg.len, g.len); g.len -= seg.len; segs.splice(segs.indexOf(g), 0, seg); }
+  } else if (target.bar) {
+    const segs = target.bar.segs, i = segs.indexOf(seg);
+    if (i >= 0) { segs.splice(i, 1); segs.splice(target.si - (i < target.si ? 1 : 0), 0, seg); }
+    else { vacate(seg); seg.len = Math.min(seg.len, freeIn(segs)); segs.splice(target.si, 0, seg); takeFree(segs, target.si, seg.len); }
+  } else {
+    const next = S.song.bars[target.at];          // stays valid while the list shifts
+    let b = from;
+    if (aloneIn(from, seg)) S.song.bars.splice(S.song.bars.indexOf(from), 1);     // the only chord takes its bar along
+    else { vacate(seg); b = barWith(seg); }
+    S.song.bars.splice(next ? S.song.bars.indexOf(next) : nBars(), 0, b);
+  }
   finishMove(seg);
 }
 function slotMenu(anchor){
-  const it = selItem(), many = S.song.bars[it.bar].segs.length > 1, full = nBars() >= 64;
+  const it = selItem(), full = nBars() >= 64, gap = isGap(it.seg), rest = isRest(it.seg);
   openMenu(anchor, [
-    {head: `Bar ${it.bar + 1} · ${fmtLen(it.len)}`},
-    {label: it.src ? 'Change chord' : 'Choose chord', act: enterChord},
-    {label: 'Duplicate', act: duplicateSel, disabled: full || !it.src},
+    {head: `Bar ${it.bar + 1} · ${gap ? 'add a pause, in beats' : rest ? 'pause, in beats' : 'length in beats'}`},
+    gap ? lenChips(0, it.len, addPause) : lenChips(it.len, maxLen(it), setLen), '-',
+    {label: gap || rest ? 'Choose chord' : 'Change chord', act: enterChord},
+    ...(gap ? [] : [
+      ...(rest ? [] : [{label: it.mute ? 'Unmute' : 'Mute', act: toggleMute, disabled: !it.own}]),
+      {label: 'Duplicate', act: duplicateSel, disabled: it.bad || (full && !roomAfter(it))},
+      {label: rest ? 'Remove pause' : 'Remove chord', act: clearSym}]),
+    '-',
     {label: 'Insert bar before', act: () => addBar(selItem().bar), disabled: full},
     {label: 'Insert bar after', act: () => addBar(selItem().bar + 1), disabled: full},
-    '-',
-    {label: 'Split in two', act: () => { split(); enterChord(); }, disabled: it.len < 2},
-    ...(many ? [{label: 'Longer', act: () => changeLen(1)}, {label: 'Shorter', act: () => changeLen(-1)}] : []),
-    '-',
-    {label: many ? 'Remove chord' : 'Remove bar', act: removeSel},
+    {label: 'Remove bar', act: removeBar},
   ]);
 }
-/** Long-press (touch) or drag (mouse) a chord: over another chord swaps them, near a bar's edge moves it between bars. */
+/** Long-press (touch) or drag (mouse) a chord: over another chord swaps them, near a card's edge moves it there: into the bar, or to a bar of its own between two bars. */
 function initMoving(){
   const grid = $('#grid'), scroller = $('#progPanel');
   let d = null;    // {seg, el, x, y, id, on, timer, ghost, target}
@@ -1657,17 +1765,21 @@ function initMoving(){
     const e = document.elementFromPoint(d.x, d.y), add = e && e.closest('.addcell'), cell = e && e.closest('.cell');
     if (add) { d.target = {at: nBars()}; add.classList.add('insL'); }
     else if (cell) {
-      const r = cell.getBoundingClientRect(), f = (d.x - r.left) / r.width, bi = +cell.dataset.bar;
-      if (f < .28) { d.target = {at: bi}; cell.classList.add('insL'); }
-      else if (f > .72) { d.target = {at: bi + 1}; cell.classList.add('insR'); }
-      else {
-        const sg = e.closest('.seg') || cell.querySelector('.seg'), o = S.song.bars[bi].segs[+sg.dataset.seg];
-        if (o !== d.seg) { d.target = {swap: o}; sg.classList.add('swap'); }
-      }
+      const r = cell.getBoundingClientRect(), f = (d.x - r.left) / r.width, bi = +cell.dataset.bar, b = S.song.bars[bi], sg = cell.querySelector('.seg'), si = +sg.dataset.seg;
+      if (isGap(b.segs[si])) { d.target = {gap: b.segs[si]}; sg.classList.add('swap'); }
+      else if (f < .28)
+ { d.target = si ? {bar: b, si} : {at: bi}; cell.classList.add('insL'); }
+      else if (f > .72) { d.target = si < b.segs.length - 1 ? {bar: b, si: si + 1} : {at: bi + 1}; cell.classList.add('insR'); }
+      else if (b.segs[si] !== d.seg) { d.target = {swap: b.segs[si]}; sg.classList.add('swap'); }
+    }
+    // inside a bar: not where it already is, and only if there is time to share
+    if (d.target && d.target.bar) {
+      const segs = d.target.bar.segs, i = segs.indexOf(d.seg);
+      if (i >= 0 ? d.target.si === i || d.target.si === i + 1 : !freeIn(segs)) { d.target = null; marks(); }
     }
     // a whole bar dropped where it already is
     if (d.target && d.target.at !== undefined) {
-      const own = S.song.bars.findIndex(b => b.segs.length === 1 && b.segs[0] === d.seg);
+      const own = S.song.bars.findIndex(b => b.segs.includes(d.seg) && aloneIn(b, d.seg));
       if (own >= 0 && (d.target.at === own || d.target.at === own + 1)) { d.target = null; marks(); }
       else if (own < 0 && nBars() >= 64) { d.target = null; marks(); }
     }
@@ -1685,8 +1797,9 @@ function initMoving(){
   grid.addEventListener('pointerdown', e => {
     if (d) { end(false); return; }
     const el = e.target.closest('.seg');
-    if (!el || e.button || e.target.closest('.hdl,.more')) return;
+    if (!el || e.button || e.target.closest('.more')) return;
     const seg = S.song.bars[+el.closest('.cell').dataset.bar].segs[+el.dataset.seg];
+    if (isGap(seg)) return;
     d = {seg, el, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, id: e.pointerId, mouse: e.pointerType === 'mouse', on: false};
     if (!d.mouse) d.timer = setTimeout(() => { if (d) lift(); }, 240);
   });
@@ -1731,6 +1844,8 @@ function renderPicker(){
   }).join('');
   const ok = (dropping() ? typeMatches() : PK_Q).map(x => x[0]);
   $('#pkQ').innerHTML = PK_Q.map(([q, l]) => `<button data-q="${q}" class="${p.r && q === p.q ? 'on' : ''}${ok.includes(q) ? '' : ' no'}">${l}</button>`).join('');
+  const gap = isGap(selItem().seg);          // nothing chosen yet: offer a pause in place of the next bar
+  $('#pkPause').style.display = gap ? '' : 'none'; $('#app').classList.toggle('on-gap', gap);
   $('#pkMode').textContent = steps ? 'Notes' : 'Steps';
 }
 /* desktop: the panel as a drop-down under the chord field, following what is typed */
@@ -1765,6 +1880,7 @@ function initPicker(){
   });
   $('#pkQ').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickSym((pickerParts().r || 'C') + b.dataset.q); });
   $('#pkDone').addEventListener('click', closePicker);
+  $('#pkPause').addEventListener('click', e => pauseMenu(e.currentTarget));
   $('#pkNext').addEventListener('click', () => addBar(selItem().bar + 1));
   const ci = $('#chordIn');
   // typing on a phone: a field of its own, always editable, so the tap itself brings up the keyboard (iOS ignores a focus() on a field that just stopped being read-only)
@@ -1808,12 +1924,13 @@ function initPicker(){
     const b = e.currentTarget, app = $('#app');
     openMenu(b, [
       {label: 'Instrument: ' + curInst().name, act: () => openMenu(b, INSTS.map(x => ({label: (x.id === S.inst ? '✓ ' : '') + x.name, act: () => { $('#instSel').value = x.id; $('#instSel').dispatchEvent(new Event('change')); }})))}, '-',
+      {label: 'Card size', step: zoomCards, off: d => $(d < 0 ? '#zoomOut' : '#zoomIn').disabled}, '-',
       {label: 'Undo', act: undo, disabled: !hist.length}, {label: 'Redo', act: redo, disabled: !redoSt.length}, '-',
       {label: 'Transpose up', act: () => transpose(1)}, {label: 'Transpose down', act: () => transpose(-1)},
       {label: 'Clear all chords', act: () => $('#clearChords').click()}, '-',
       {label: (app.classList.contains('show-opts') ? 'Hide' : 'Show') + ' labels & scale', act: () => { app.classList.toggle('show-opts'); }},
       {label: 'Note colours', act: () => $('#palBtn').click()}, {label: 'Theme', act: () => themeMenu(b)}, '-',
-      {label: 'Export chart (A4)', act: () => exportMenu(b)},
+      {label: 'Export chart (A4)…', act: openExport},
     ]);
   });
 }
@@ -1903,15 +2020,17 @@ function strum(fr, t, vel = 1, up = false){
 }
 async function strumNow(fr){ await ensureCtx(); strum(fr, ctx.currentTime + 0.02); }
 async function pluckNow(m){ await ensureCtx(); pluck(m, ctx.currentTime + 0.01, 1, 'p' + m); }
-function chokeAll(){ if (!ctx) return; for (const k in ringing) { try { ringing[k].g.gain.setTargetAtTime(0, ctx.currentTime, 0.03); ringing[k].src.stop(ctx.currentTime + 0.2); } catch (e) {} delete ringing[k]; } }
+/** Stop every ringing string at time t. */
+function hush(t){ for (const k in ringing) { try { ringing[k].g.gain.setTargetAtTime(0, t, 0.03); ringing[k].src.stop(t + 0.2); } catch (e) {} delete ringing[k]; } }
+function chokeAll(){ if (ctx) hush(ctx.currentTime); }
 
 /** The sound of the progression at eighth e (looped position), played at time t. */
 function soundAt(e, t){
   if (S.sound === 'off') return;
   const it = itemAt(e), fr = voicingOf(it);
-  if (!fr || !it.c) return;
   const rel = e - it.start, E = barE();
-  if (S.sound === 'chord') { if (rel === 0 && (it.own || it.si === 0)) strum(fr, t, 1); }
+  if (!fr || !it.c || it.mute) { if (rel === 0) hush(t); return; }
+  if (S.sound === 'chord') { if (rel === 0) strum(fr, t, 1); }
   else if (S.sound === 'beat') { if (e % 2 === 0) strum(fr, t, e % E === 0 || rel === 0 ? 1 : .7); }
   else if (S.sound === 'arp') {
     const sn = sounding(curInst(), fr).sort((a, b) => a.m - b.m);
@@ -1938,6 +2057,7 @@ async function startTransport(){
   schedTimer = setInterval(schedule, 25);
   schedule();
   document.body.classList.add('playing-on');
+  const b = $('#playBtn'); b.classList.add('playing'); b.textContent = '■ STOP';
 }
 function stopTransport(){
   playing = false;
@@ -1945,6 +2065,7 @@ function stopTransport(){
   clicks.slice().forEach(o => { try { o.stop(); } catch (e) {} });
   chokeAll();
   document.body.classList.remove('playing-on');
+  const b = $('#playBtn'); b.classList.remove('playing'); b.textContent = '▶ PLAY';
   lastBar = -2;
 }
 async function togglePlay(){ if (playing) stopTransport(); else await startTransport(); }
@@ -2001,7 +2122,7 @@ function buildPips(){
 }
 function nextChange(it){
   const f = flat(), i = f.indexOf(it);
-  for (let k = 1; k <= f.length; k++) { const x = f[(i + k) % f.length]; if (x.src && x.src !== it.src) return x; }
+  for (let k = 1; k <= f.length; k++) { const x = f[(i + k) % f.length]; if (x.src && !x.mute && x !== it) return x; }
   return null;
 }
 function frame(){
@@ -2015,25 +2136,26 @@ function frame(){
   } else pe = cueE;
   const bar = Math.min(nBars() - 1, Math.floor(pe / E + 1e-9)), within = pe - bar * E;
   const beat = Math.min(S.bpb - 1, Math.floor(within / 2 + 1e-9));
-  if (bar !== lastBar) { for (const c of cellEls) if (c.el.classList.contains('cur')) { c.el.classList.remove('cur'); c.fill.style.width = '0'; c.pips.forEach(p => p.classList.remove('on')); } lastBar = bar; if (cellEls[bar]) cellEls[bar].el.classList.add('cur'); }
-  const ce = cellEls[bar];
-  if (ce) { ce.fill.style.width = (live ? within / E * 100 : 0) + '%'; ce.pips.forEach((p, i) => p.classList.toggle('on', live && i <= beat)); }
+  if (bar !== lastBar) { for (const f of fillEls.flat()) f.style.width = '0'; lastBar = bar; }
+  const it = itemAt(Math.floor(pe + 1e-9));
+  if (fillEls[bar]) { let at = bar * E; S.song.bars[bar].segs.forEach((g, i) => { const f = fillEls[bar][i]; if (f) f.style.width = (live ? clamp((pe - at) / g.len, 0, 1) * 100 : 0) + '%'; at += g.len; }); }
+  const ce = it && segEls[it.bar] && segEls[it.bar][it.si] ? segEls[it.bar][it.si].parentElement : null;
+  if (ce !== curEl) { if (curEl) curEl.classList.remove('cur'); curEl = ce; if (curEl) curEl.classList.add('cur'); }
   pipEls.forEach((p, i) => p.classList.toggle('on', live ? i === beat : countLeft ? S.bpb - i === countLeft : false));
   $('#readout').classList.toggle('counting', !!countLeft);
   const dbar = countLeft ? '−' + countLeft : String(bar + 1);
   if ($('#dBar').textContent !== dbar) $('#dBar').textContent = dbar;
-  const it = itemAt(Math.floor(pe + 1e-9));
   const ne = it && segEls[it.bar] ? segEls[it.bar][it.si] : null;
   if (ne !== nowEl) { if (nowEl) nowEl.classList.remove('now'); nowEl = live ? ne : null; if (nowEl) nowEl.classList.add('now'); }
   if (it !== lastNow) {
     lastNow = it;
     const nx = it ? nextChange(it) : null;
-    $('#dNow').textContent = it && it.src ? it.src.sym.trim() : '–';
+    $('#dNow').textContent = it && it.src && !it.mute ? it.src.sym.trim() : '–';
     $('#dNext').textContent = nx ? nx.src.sym.trim() : '–';
     $('#nbName').textContent = nx ? nx.src.sym.trim() : '–';
     const nf = nx && voicingOf(nx);
     $('#nbMini').innerHTML = nf ? miniSVG(curInst(), nx.c, nf) : '';
-    if (live && S.follow && it && document.activeElement !== $('#chordIn') && (it.bar !== sel.bar || it.si !== sel.seg)) selectSeg(it.bar, it.si, false);
+    if (live && S.follow && it && it.src && document.activeElement !== $('#chordIn') && (it.bar !== sel.bar || it.si !== sel.seg)) selectSeg(it.bar, it.si, false);
   }
 }
 
@@ -2045,6 +2167,17 @@ function openMenu(anchor, items, onClose){
   for (const it of items) {
     if (it === '-') { m.appendChild(document.createElement('hr')); continue; }
     if (it.head) { const h = document.createElement('div'); h.className = 'mh'; h.textContent = it.head; m.appendChild(h); continue; }
+    if (it.step) {             // − / + that leave the menu open
+      const w = document.createElement('div'); w.className = 'mstep'; w.append(it.label);
+      const bs = [-1, 1].map(d => { const b = document.createElement('button'); b.textContent = d < 0 ? '−' : '+'; b.addEventListener('click', () => { it.step(d); upd(); }); w.appendChild(b); return b; });
+      const upd = () => bs.forEach((b, i) => b.disabled = it.off(i ? 1 : -1)); upd();
+      m.appendChild(w); continue;
+    }
+    if (it.chips) {
+      const w = document.createElement('div'); w.className = 'chips'; w.style.gridTemplateColumns = `repeat(${it.cols}, 1fr)`;
+      for (const c of it.chips) { const b = document.createElement('button'); b.textContent = c.label; b.disabled = !!c.disabled; if (c.on) b.className = 'on'; b.addEventListener('click', () => { closeMenu(); c.act(); }); w.appendChild(b); }
+      m.appendChild(w); continue;
+    }
     const b = document.createElement('button'); b.disabled = !!it.disabled;
     if (it.sw) {
       const s = document.createElement('span'); s.className = 'sw'; s.style.background = it.sw[0];
@@ -2071,7 +2204,7 @@ function closeMenu(){
 }
 const menuOpen = () => $('#menu').style.display === 'block';
 document.addEventListener('pointerdown', e => { const a = $('#menu')._anchor; if (menuOpen() && !$('#menu').contains(e.target) && !(a && a.contains(e.target))) closeMenu(); }, true);
-window.addEventListener('scroll', e => { if (menuOpen() && !$('#menu').contains(e.target)) closeMenu(); }, true);
+window.addEventListener('scroll', e => { if (menuOpen() && performance.now() - zoomedAt > 300 && !$('#menu').contains(e.target)) closeMenu(); }, true);
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 3200); }
 
 /* ---------------- storage (IndexedDB) ---------------- */
@@ -2192,7 +2325,7 @@ async function importProject(file){
 }
 
 /* ---------------- chart export (PNG, a vertical A4 page) ---------------- */
-const A4 = {W: 1240, H: 1754, M: 78, GAP: 14};      // 150 to the inch, drawn at twice that
+const A4 = {W: 1240, H: 1754, M: 78, GAP: 14, y0: 170, PAD: 12, BL: 16};      // 150 to the inch, drawn at twice that
 /** Colours of the page. Grayscale: root black, the notes that carry the colour gray, the ones you can leave out white. */
 function a4Look(gray){
   if (gray) return {gray, bg: '#fff', cell: '#fff', line: '#aaa', grid: '#777', nut: '#000', text: '#000', dim: '#555', step: '#444',
@@ -2205,9 +2338,9 @@ const A4F = 'font-family="system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Aria
 const a4Dot = (x, y, r, [fill, ink, edge], txt) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${edge}" stroke-width="1.2"/>` +
   (txt ? `<text x="${x}" y="${y + .3}" font-size="${txt.length > 2 ? 7.5 : txt.length > 1 ? 9.5 : 11.5}" font-weight="700" fill="${ink}" text-anchor="middle" dominant-baseline="central" ${A4F}>${txt}</text>` : '');
 /** Chord box with the degree (or note name) written in every dot; open strings sit left of the nut. */
-function a4Box(inst, c, fr, L, narrow){
+function a4Box(inst, c, fr, L){
   const n = inst.tuning.length, on = fr.filter(f => f > 0), mx = on.length ? Math.max(...on) : 0, mn = on.length ? Math.min(...on) : 0;
-  const lo = mx <= 4 ? 1 : mn, nf = Math.max(narrow ? 3 : 4, mx - lo + 1), SW = 26, RH = 20, r = 9, T = 10.5;
+  const lo = mx <= 4 ? 1 : mn, nf = Math.max(4, mx - lo + 1), SW = 26, RH = 20, r = 9, T = 10.5;
   const x0 = 2 * r + 5 + (lo > 1 ? 17 : 0), W = x0 + nf * SW + 1, H = 2 * T + RH * (n - 1), y = s => T + RH * (n - 1 - s), ox = x0 - r - 3.5;
   let o = '';
   for (let s = 0; s < n; s++) o += `<path d="M${x0} ${y(s)}H${x0 + nf * SW}" stroke="${L.grid}" stroke-width="1.1"/>`;
@@ -2221,44 +2354,57 @@ function a4Box(inst, c, fr, L, narrow){
   });
   return {W, H, body: o};
 }
+/** Lay `n` cards out with charts at scale `sc`: as many per row as have room at that size, like on screen. */
+function a4Plan(sc, n, box){
+  const {W, H, M, GAP, y0, PAD, BL} = A4, w = W - 2 * M, hd = 42 * clamp(sc / 1.7, .35, 1.8);
+  const per = clamp(Math.floor((w + GAP) / (box.W * sc + 2 * PAD + GAP)), 1, n), cols = Math.max(per, Math.min(2, Math.floor((w + GAP) / (box.W * sc + 2 * PAD + GAP))));
+  const ch = hd + box.H * sc + PAD;
+  return {sc, per: cols, cw: (w - GAP * (cols - 1)) / cols, hd, ch, fits: box.W * sc + 2 * PAD <= w && Math.ceil(n / cols) * (ch + GAP + BL) - GAP <= H - M - 46 - y0};
+}
+/** The chosen size (S.a4), no larger than what keeps everything on one page. */
+function a4Fit(n, box){
+  const max = a4Max(n, box);
+  return a4Plan(clamp(+S.a4 || 1.7, Math.min(A4MIN, max), max), n, box);
+}
+const A4MIN = .5, a4Cache = {key: '', max: 1};
+function a4Max(n, box){
+  const key = [n, box.W, box.H].join();
+  if (a4Cache.key !== key) { let s = 8; while (s > .05 && !a4Plan(s, n, box).fits) s *= .98; a4Cache.key = key; a4Cache.max = s; }
+  return a4Cache.max;
+}
+const a4BoxOf = () => a4Box(curInst(), parseChord('C'), Array(curInst().tuning.length).fill(0), a4Look(true));
 function a4SVG(gray){
   ensureVoicings();
-  const L = a4Look(gray), {W, H, M, GAP} = A4, inst = curInst(), items = flat(), E = barE();
+  const L = a4Look(gray), {W, H, M, GAP} = A4, inst = curInst(), items = flat();
   const ctx = document.createElement('canvas').getContext('2d');
   const wide = (t, px, w = 800) => { ctx.font = `${w} ${px}px system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif`; return ctx.measureText(t).width; };
-  const y0 = M + 92, room = H - M - 46 - y0, HD = 42, PAD = 12, box = a4Box(inst, parseChord('C'), Array(inst.tuning.length).fill(0), L);
-  // bars per row as on screen, more when a long progression would come out too small: it always fits one page
-  const plan = per => {
-    const cw = (W - 2 * M - GAP * (per - 1)) / per, at = [];
-    let r = 0, k = 0;
-    for (const b of S.song.bars) { const sp = per > 1 && (b.segs.length > 2 || (b.segs.length > 1 && cw < 200)) ? 2 : 1; if (k + sp > per) { r++; k = 0; } at.push({r, k, sp}); k += sp; }
-    const slot = room / (r + 1) - GAP, sc = Math.min((cw - 2 * PAD) / box.W, (slot - HD - PAD) / box.H, 1.7);
-    return {per, cw, at, sc, ch: HD + box.H * sc + PAD};
-  };
-  let p = plan(S.perRow);
-  for (let n = S.perRow + 1; n <= 8 && p.sc < .8; n++) { const q = plan(n); if (q.sc > p.sc) p = q; }
+  const {y0, PAD, BL} = A4, box = a4Box(inst, parseChord('C'), Array(inst.tuning.length).fill(0), L);
+  const p = a4Fit(items.length, box);
   let o = `<svg xmlns="http://www.w3.org/2000/svg" width="${W * 2}" height="${H * 2}" viewBox="0 0 ${W} ${H}"><rect width="100%" height="100%" fill="${L.bg}"/>`;
   const title = S.projectName || 'Chords';
   o += `<text x="${M}" y="${M + 30}" font-size="${Math.min(38, 38 * (W - 2 * M) / wide(title, 38))}" font-weight="800" fill="${L.text}" ${A4F}>${esc(title)}</text>`;
   o += `<text x="${M}" y="${M + 62}" font-size="18" fill="${L.dim}" ${A4F}>${esc(inst.name)} · ${S.bpm} BPM · ${S.bpb}/4${hasTonic() ? ' · ' + keyName() : ''}</text>`;
-  S.song.bars.forEach((b, bi) => {
-    const a = p.at[bi], x = M + a.k * (p.cw + GAP), y = y0 + a.r * (p.ch + GAP), cw = p.cw * a.sp + GAP * (a.sp - 1);
-    o += `<rect x="${x}" y="${y}" width="${cw}" height="${p.ch}" rx="9" fill="${L.cell}" stroke="${L.line}" stroke-width="1.3"/>`;
-    b.segs.forEach((g, si) => {
-      const it = items.find(z => z.bar === bi && z.si === si), sx = x + cw * (it.start - bi * E) / E, sw = cw * g.len / E, pad = Math.min(PAD, sw * .07);
-      if (si) o += `<path d="M${sx} ${y + 8}V${y + p.ch - 8}" stroke="${L.line}" stroke-width="1.3" stroke-dasharray="4 4"/>`;
-      const name = it.own || it.bad ? g.sym.trim() : it.src && si === 0 ? it.src.sym.trim() : '', stp = name && it.src ? stepOf(it.src.sym) : '';
-      if (name) {
-        const k = Math.min(1, (sw - 2 * pad) / (wide(name, 26) + (stp ? wide(stp, 20) + 6 : 0)));
-        o += `<text x="${sx + pad}" y="${y + 30}" font-size="${26 * k}" font-weight="800" fill="${it.own ? L.text : L.dim}" ${A4F}>${esc(name)}</text>`;
-        if (stp) o += `<text x="${sx + sw - pad}" y="${y + 30}" font-size="${20 * k}" font-weight="800" fill="${L.step}" text-anchor="end" ${A4F}>${esc(stp)}</text>`;
-      }
-      const fr = voicingOf(it);
-      if (fr && it.c && (it.own || si === 0)) {
-        const q = a4Box(inst, it.c, fr, L, b.segs.length > 1), k = Math.min((sw - 2 * pad) / q.W, (p.ch - HD - PAD) / q.H, 1.7);
-        o += `<svg x="${sx + (sw - q.W * k) / 2}" y="${y + HD + (p.ch - HD - PAD - q.H * k) / 2}" width="${q.W * k}" height="${q.H * k}" viewBox="0 0 ${q.W} ${q.H}">${q.body}</svg>`;
-      }
-    });
+  items.forEach((it, i) => {
+    const {cw, ch, hd} = p, k0 = i % p.per, x = M + k0 * (cw + GAP), y = y0 + BL + Math.floor(i / p.per) * (ch + GAP + BL), segs = S.song.bars[it.bar].segs, end = it.si === segs.length - 1;
+    o += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="9" fill="${isGap(it.seg) ? 'none' : L.cell}" stroke="${L.line}" stroke-width="1.3"${isGap(it.seg) ? ' stroke-dasharray="5 5"' : ''}/>`;
+    // the bar's line, open-ended where the bar runs on to the next row
+    o += `<path d="M${x + 1.5} ${it.si ? y - 9 : y - 3}V${y - 9}H${end ? x + cw - 1.5 : k0 < p.per - 1 ? x + cw + GAP + 2 : x + cw}${end ? `V${y - 3}` : ''}" fill="none" stroke="${L.grid}" stroke-width="3"/>`;
+    if (segs.length > 1) { const t = fmtLen(it.len), w = wide(t, 13, 400) + 10; o += `<rect x="${x + (cw - w) / 2}" y="${y - 16}" width="${w}" height="14" fill="${L.bg}"/><text x="${x + cw / 2}" y="${y - 4.5}" font-size="13" fill="${L.dim}" text-anchor="middle" ${A4F}>${t}</text>`; }
+    if (isGap(it.seg)) return;
+    const name = it.seg.sym.trim(), stp = it.src ? stepOf(it.src.sym) : '', z = hd / 42, pad = Math.min(PAD, cw * .07);
+    o += it.mute ? '<g opacity=".35">' : '<g>';
+    if (name) {
+      const k = Math.min(z, (cw - 2 * pad) / (wide(name, 26) + (stp ? wide(stp, 20) + 6 : 0)));
+      o += `<text x="${x + pad}" y="${y + 30 * z}" font-size="${26 * k}" font-weight="800" fill="${it.own ? L.text : L.dim}" ${A4F}>${esc(name)}</text>`;
+      if (stp) o += `<text x="${x + cw - pad}" y="${y + 30 * z}" font-size="${20 * k}" font-weight="800" fill="${L.step}" text-anchor="end" ${A4F}>${esc(stp)}</text>`;
+    }
+    const fr = voicingOf(it);
+    if (fr && it.c) {
+      const q = a4Box(inst, it.c, fr, L), k = Math.min((cw - 2 * pad) / q.W, (ch - hd - PAD) / q.H, p.sc);
+      o += `<svg x="${x + (cw - q.W * k) / 2}" y="${y + hd + (ch - hd - PAD - q.H * k) / 2}" width="${q.W * k}" height="${q.H * k}" viewBox="0 0 ${q.W} ${q.H}">${q.body}</svg>`;
+    }
+    o += '</g>';
+    if (it.mute || isRest(it.seg)) { const k = (ch - hd) * .55 / 21; o += `<g transform="translate(${x + cw / 2 - 4.5 * k} ${y + hd + (ch - hd - PAD - 21 * k) / 2}) scale(${k})">${restPath(L.text)}</g>`; }
   });
   // legend: what the shades (or colours) stand for
   const used = new Set(items.filter(i => i.c && voicingOf(i)).flatMap(i => sounding(inst, voicingOf(i)).map(z => { const t = toneAt(i.c, z.m); return t ? t.role : 'other'; })));
@@ -2286,13 +2432,27 @@ async function exportChart(gray){
   } catch (e) { toast('Could not make the image'); }
   finally { URL.revokeObjectURL(url); }
 }
-const exportMenu = anchor => openMenu(anchor, [{head: 'Vertical A4 page (PNG)'}, {label: 'Grayscale, for printing', act: () => exportChart(true)}, {label: 'In the theme’s colours', act: () => exportChart(false)}]);
+/* export window: the page as it will come out */
+function renderExport(){
+  const gray = S.a4Gray !== false, n = flat().length, box = a4BoxOf(), max = a4Max(n, box), p = a4Fit(n, box);
+  $('#expPage').innerHTML = a4SVG(gray);
+  $('#expGray').classList.toggle('on', gray); $('#expCol').classList.toggle('on', !gray);
+  $('#expOut').disabled = p.sc <= Math.min(A4MIN, max) + .001; $('#expIn').disabled = p.sc >= max - .001;
+  $('#expInfo').textContent = `${p.per} per row` + (p.sc >= max - .001 ? ' · largest that fits' : '');
+}
+function zoomExport(d){
+  const n = flat().length, box = a4BoxOf(), max = a4Max(n, box);
+  S.a4 = clamp(a4Fit(n, box).sc * Math.pow(1.1, d), Math.min(A4MIN, max), max);
+  renderExport(); save();
+}
+function openExport(){ closePicker(); renderExport(); $('#expDlg').classList.add('show'); }
+
 
 /* ---------------- controls ---------------- */
 function syncControls(){
   $('#projName').value = S.projectName; document.title = S.projectName + ' · Chords';
   $('#instSel').value = S.inst; $('#bpm').value = S.bpm; $('#bpb').value = S.bpb; $('#bars').value = nBars();
-  $('#perRow').value = S.perRow; $('#metroVol').value = S.metroVol; $('#soundSel').value = S.sound; $('#soundVol').value = S.soundVol;
+  $('#metroVol').value = S.metroVol; $('#soundSel').value = S.sound; $('#soundVol').value = S.soundVol;
   $('#metroBtn').classList.toggle('on', S.metro); $('#countBtn').classList.toggle('on', S.countIn); $('#followBtn').classList.toggle('on', S.follow);
   $('#lblSel').value = S.labels; $('#ovSel').value = S.overlay;
   $('#tonicSel').style.color = hasTonic() ? 'var(--accent)' : '';
@@ -2320,7 +2480,11 @@ function initControls(){
   $('#projImport').addEventListener('click', () => $('#fileIn').click());
   $('#exportJson').addEventListener('click', exportProject);
   $('#importJson').addEventListener('click', () => $('#fileIn').click());
-  $('#exportPng').addEventListener('click', e => exportMenu(e.currentTarget));
+  $('#exportPng').addEventListener('click', openExport);
+  $('#expOut').addEventListener('click', () => zoomExport(-1)); $('#expIn').addEventListener('click', () => zoomExport(1));
+  $('#expGray').addEventListener('click', () => { S.a4Gray = true; renderExport(); save(); }); $('#expCol').addEventListener('click', () => { S.a4Gray = false; renderExport(); save(); });
+  $('#expClose').addEventListener('click', () => $('#expDlg').classList.remove('show'));
+  $('#expGo').addEventListener('click', async () => { $('#expGo').disabled = true; await exportChart(S.a4Gray !== false); $('#expGo').disabled = false; });
   $('#fileIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importProject(f); });
   document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('show'); }));
   $('#palBtn').addEventListener('click', () => { renderPalette(); $('#palDlg').classList.add('show'); });
@@ -2333,7 +2497,7 @@ function initControls(){
   $('#tap').addEventListener('click', tap);
   bpb.addEventListener('change', e => setBpb(+e.target.value));
   $('#bars').addEventListener('change', e => setBars(+e.target.value));
-  $('#perRow').addEventListener('change', e => { S.perRow = +e.target.value; renderGrid(); save(); });
+  $('#zoomOut').addEventListener('click', () => zoomCards(-1)); $('#zoomIn').addEventListener('click', () => zoomCards(1));
   $('#metroBtn').addEventListener('click', () => { S.metro = !S.metro; syncControls(); save(); });
   $('#metroVol').addEventListener('input', e => { S.metroVol = +e.target.value; if (metroGain) metroGain.gain.value = S.metroVol; save(); });
   $('#countBtn').addEventListener('click', () => { S.countIn = !S.countIn; syncControls(); save(); });
@@ -2367,10 +2531,8 @@ function initControls(){
     if (ci._dirty && !hasTonic() && STEP_RE.test(ci.value)) toast('To enter steps like IV, set the tonic first');
     renderEditor();
   });
-  $('#splitBtn').addEventListener('click', split);
+  $('#muteBtn').addEventListener('click', toggleMute);
   $('#rmBtn').addEventListener('click', removeSeg);
-  $('#lenDn').addEventListener('click', () => changeLen(-1));
-  $('#lenUp').addEventListener('click', () => changeLen(1));
   const heard = () => finding ? finding.fr : voicingOf(selItem());
   $('#hearBtn').addEventListener('click', () => { const fr = heard(); if (fr) strumNow(fr); });
   $('#vAuto').addEventListener('click', autoVoicing);
@@ -2382,48 +2544,27 @@ function initControls(){
   fl.addEventListener('pointerover', e => { const b = e.target.closest('.cand'); if (b && finding && finding.pv !== b.dataset.name) { finding.pv = b.dataset.name; renderEditor(); } });
   fl.addEventListener('pointerleave', () => { if (finding && finding.pv) { finding.pv = null; renderEditor(); } });
   $('#lblSel').addEventListener('change', e => { S.labels = e.target.value; renderEditor(); save(); });
-  $('#ovSel').addEventListener('change', e => { S.overlay = e.target.value; syncControls(); renderEditor(); save(); });
+  $('#ovSel').addEventListener('change', e => { S.overlay = e.target.value; syncControls(); renderGrid(); renderEditor(); save(); });
   $('#tonicSel').addEventListener('change', e => { const v = e.target.value; setTonic(v === '' ? null : parseInt(v, 10), /m$/.test(v)); });
-  $('#keyRoot').addEventListener('change', e => { S.keyRoot = +e.target.value; renderEditor(); save(); });
-  $('#keyScale').addEventListener('change', e => { S.keyScale = e.target.value; renderEditor(); save(); });
+  $('#keyRoot').addEventListener('change', e => { S.keyRoot = +e.target.value; renderGrid(); renderEditor(); save(); });
+  $('#keyScale').addEventListener('change', e => { S.keyScale = e.target.value; renderGrid(); renderEditor(); save(); });
   $('#followBtn').addEventListener('click', () => { S.follow = !S.follow; syncControls(); save(); });
   $('#neck').addEventListener('click', e => { const h = e.target.closest('.hit'); if (h) neckClick(+h.dataset.s, h.dataset.f === 'x' ? 'x' : +h.dataset.f); });
 
-  // grid: select, and drag the line between two chords
+  // grid: select
   $('#grid').addEventListener('click', e => {
     if (performance.now() - dragEnd < 250) return;
     if (e.target.closest('.addcell')) { addBar(); return; }
     const cell = e.target.closest('.cell'); if (!cell) return;
-    const sg = e.target.closest('.seg'), bi = +cell.dataset.bar, si = sg ? +sg.dataset.seg : 0, again = sel.bar === bi && sel.seg === si;
+    const bi = +cell.dataset.bar, si = +cell.querySelector('.seg').dataset.seg, again = sel.bar === bi && sel.seg === si;
     if (e.target.closest('.more')) { slotMenu(e.target); return; }
     if (!again) selectSeg(bi, si, true);
-    if (!isPhone() || picking()) return;
-    if (!selItem().src) enterChord();                       // an empty slot: go straight to choosing
+    if (picking()) return;
+    if (isGap(selItem().seg)) enterChord();                 // free time: go straight to choosing
+    else if (!isPhone()) return;
     else if (again && !finding) slotMenu(segEls[bi][si]);   // tap the selected chord again: its menu
   });
   $('#grid').addEventListener('dblclick', e => { if (!isPhone() && e.target.closest('.seg')) { ci.focus(); ci.select(); } });
-  $('#grid').addEventListener('pointerdown', e => {
-    const h = e.target.closest('.hdl'); if (!h) return;
-    e.preventDefault(); e.stopPropagation();
-    const cell = h.closest('.cell'), bi = +cell.dataset.bar, si = +h.parentElement.dataset.seg, segs = S.song.bars[bi].segs;
-    const A = segs[si - 1], B = segs[si], tot = A.len + B.len, a0 = A.len, pre = snap();
-    const per = cell.querySelector('.segs').getBoundingClientRect().width / barE(), x0 = e.clientX;
-    const ea = segEls[bi][si - 1], eb = segEls[bi][si];
-    let moved = false;
-    h.classList.add('drag');
-    h.setPointerCapture(e.pointerId);
-    const mv = ev => {
-      const na = clamp(a0 + Math.round((ev.clientX - x0) / per), 1, tot - 1);
-      if (na !== A.len) { A.len = na; B.len = tot - na; moved = true; ea.style.flexGrow = A.len; eb.style.flexGrow = B.len; }
-    };
-    const up = () => {
-      h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
-      h.classList.remove('drag');
-      if (A.len !== a0) { remember(pre); songChanged(); }
-      if (moved) dragEnd = performance.now();
-    };
-    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
-  });
 
   // a project file dropped on the page
   document.addEventListener('dragover', e => { if ([...(e.dataTransfer.items || [])].some(i => i.kind === 'file')) e.preventDefault(); });
@@ -2432,13 +2573,14 @@ function initControls(){
   initMoving();
   initPicker();
   document.addEventListener('keydown', onKey);
-  let fitT = 0; window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitHeads, 80); });
+  let fitT = 0; window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(renderGrid, 80); });
   window.addEventListener('pagehide', () => saveNow());
 }
 function onKey(e){
   const t = e.target, typing = (t.tagName === 'INPUT' && !['range', 'color', 'button'].includes(t.type)) || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA';
   if (e.key === 'Escape') { const open = menuOpen() || document.querySelector('.overlay.show'); closeMenu(); document.querySelectorAll('.overlay.show').forEach(o => o.classList.remove('show')); if (typing) t.blur(); else if (finding && !open) stopFind(); return; }
   if (typing) return;
+  if ($('#expDlg').classList.contains('show') && /^[-_=+]$/.test(e.key)) { zoomExport(/[-_]/.test(e.key) ? -1 : 1); return; }
   if (document.querySelector('.overlay.show')) return;
   const mod1 = e.ctrlKey || e.metaKey, k = e.key;
   if (mod1) {
@@ -2466,11 +2608,13 @@ function onKey(e){
     case 'Enter': e.preventDefault(); $('#chordIn').focus(); $('#chordIn').select(); break;
     case 'Delete': case 'Backspace': e.preventDefault(); clearSym(); break;
     case '/': case '?': e.preventDefault(); startFind(); break;
-    case 's': case 'S': split(); break;
+    case 's': case 'S': toggleMute(); break;
     case 'x': case 'X': removeSeg(); break;
     case 'h': case 'H': { const fr = finding ? finding.fr : voicingOf(selItem()); if (fr) strumNow(fr); break; }
     case 'm': case 'M': S.metro = !S.metro; syncControls(); save(); break;
     case 't': case 'T': tap(); break;
+    case '-': case '_': zoomCards(-1); break;
+    case '+': case '=': zoomCards(1); break;
   }
 }
 
