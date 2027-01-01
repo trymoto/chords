@@ -243,8 +243,9 @@ button.on{background:var(--on-bg);border-color:var(--accent);color:var(--accent)
 #melRows.drag,#melRows.drag svg{cursor:grabbing}
 #melHover{display:none;position:absolute;border-radius:5px;background:var(--accent);opacity:.25;pointer-events:none}
 #melHead{display:none;position:absolute;left:-1px;top:0;width:2px;background:var(--play);pointer-events:none}
-.mring{fill:none;stroke:var(--accent);stroke-width:2.2;pointer-events:none}
-.mring.on{stroke-width:4.5}
+/* dashed: melody; solid: the chord's shape. A sounding note's circle closes */
+.mring{fill:none;stroke:var(--text);stroke-width:2;stroke-dasharray:.58 .42;pointer-events:none}
+.mring.on{stroke-width:3.5;stroke-dasharray:none}
 #notePop{display:none;position:fixed;z-index:45;width:min(600px,calc(100vw - 16px));background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:9px;box-shadow:0 12px 30px var(--shadow)}
 .nprow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #npFret{width:58px;font-size:20px;font-weight:800;text-align:center;padding:3px 4px}
@@ -1381,7 +1382,7 @@ function neckSVG(inst, c, fr, sc, mel = []){
   }
   const label = (t, pc) => S.labels === 'none' ? '' : S.labels === 'note' || !c ? (t ? t.name : noteName(pc, flatN)) : (t ? t.label : GENERIC[mod(pc - c.root, 12)]);
   const dot = (x, y, role, txt, on) => {
-    let d = on ? `<circle cx="${x}" cy="${y}" r="${DR + 2.1}" fill="none" stroke="var(--text)" stroke-width="2"/>` : '';
+    let d = on ? `<circle cx="${x}" cy="${y}" r="${DR + .6}" fill="none" stroke="var(--text)" stroke-width="2"/>` : '';
     d += `<circle cx="${x}" cy="${y}" r="${DR}" fill="var(--r-${role})" ${on ? '' : 'fill-opacity=".22" stroke="var(--r-' + role + ')" stroke-opacity=".55" stroke-width="1.2"'}/>`;
     if (txt) d += `<text x="${x}" y="${y + .5}" font-size="${txt.length >= 3 ? 9.5 : 11}" font-weight="800" fill="${on ? `var(--r-${role}-ink)` : `var(--r-${role})`}" text-anchor="middle" dominant-baseline="central">${esc(txt)}</text>`;
     return d;
@@ -1391,9 +1392,9 @@ function neckSVG(inst, c, fr, sc, mel = []){
       const pc = mod(tun[s] + f, 12), on = !!fr && fr[s] === f, t = c ? toneAt(c, pc) : null, x = cx(f), y = ry(s);
       if (t) o += dot(x, y, t.role, label(t, pc), on);
       else if (on) o += dot(x, y, 'other', c ? label(null, pc) : '', true);
-      else if (rings.has(s + ',' + f)) o += `<circle cx="${x}" cy="${y}" r="${DR}" fill="var(--panel2)"/><text x="${x}" y="${y + .5}" font-size="11" font-weight="800" fill="var(--accent)" text-anchor="middle" dominant-baseline="central">${label(null, pc)}</text>`;
+      else if (rings.has(s + ',' + f)) o += `<circle cx="${x}" cy="${y}" r="${DR}" fill="var(--panel2)"/><text x="${x}" y="${y + .5}" font-size="11" font-weight="800" fill="var(--text)" text-anchor="middle" dominant-baseline="central">${label(null, pc)}</text>`;
       else if (sc && sc.set.has(pc)) o += `<circle cx="${x}" cy="${y}" r="6" fill="var(--r-scale)" stroke="var(--panel2)" stroke-width="2.5"/>`;
-      if (rings.has(s + ',' + f)) o += `<circle class="mring" data-i="${rings.get(s + ',' + f)}" cx="${x}" cy="${y}" r="${DR + 4.6}"/>`;
+      if (rings.has(s + ',' + f)) o += `<circle class="mring" pathLength="12" data-i="${rings.get(s + ',' + f)}" cx="${x}" cy="${y}" r="${DR + 5}"/>`;
     }
     if (fr && (fr[s] === null || fr[s] === undefined)) o += `<text x="${cx(0)}" y="${ry(s)}" font-size="17" fill="var(--dim)" text-anchor="middle" dominant-baseline="central">×</text>`;
   }
