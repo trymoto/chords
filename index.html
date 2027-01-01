@@ -220,6 +220,48 @@ button.on{background:var(--on-bg);border-color:var(--accent);color:var(--accent)
 .seg .rest{position:absolute;left:50%;top:calc(50% + 11px*var(--r));margin:0;width:auto;height:calc(38px*var(--r));transform:translate(-50%,-50%);color:var(--text)}
 .seg.now .nm{color:var(--accent)}
 
+/* melody tab */
+#melPanel{margin-bottom:12px}
+.mhead{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.mhead .hint{margin:0}
+#melRows{position:relative;margin-top:6px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#melRows svg{display:block;cursor:cell;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#melRows svg+svg{margin-top:6px}
+#melRows text{pointer-events:none}
+#melCur{display:none;position:absolute;border-radius:5px;background:color-mix(in srgb,var(--accent) 13%,transparent);pointer-events:none}
+#melRows svg{position:relative}
+.mc{cursor:pointer;fill:var(--dim)}
+.mc rect{fill:transparent}
+.mc:hover rect{fill:var(--line2)}
+.mc:hover{fill:var(--text)}
+.mc.cur{fill:var(--accent)}
+.mc.mute text{opacity:.5}
+.mn{cursor:inherit}
+.mn .nb{fill-opacity:.3;stroke-width:1.3}
+.mn.sel .nb{stroke:var(--accent);stroke-width:2.2}
+.mn.on .nb{fill-opacity:.75}
+#melRows.drag,#melRows.drag svg{cursor:grabbing}
+#melHover{display:none;position:absolute;border-radius:5px;background:var(--accent);opacity:.25;pointer-events:none}
+#melHead{display:none;position:absolute;left:-1px;top:0;width:2px;background:var(--play);pointer-events:none}
+.mring{fill:none;stroke:var(--accent);stroke-width:2.2;pointer-events:none}
+.mring.on{stroke-width:4.5}
+#notePop{display:none;position:fixed;z-index:45;width:min(600px,calc(100vw - 16px));background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:9px;box-shadow:0 12px 30px var(--shadow)}
+.nprow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#npFret{width:58px;font-size:20px;font-weight:800;text-align:center;padding:3px 4px}
+#npFret.bad{border-color:var(--rec);color:var(--rec)}
+#npLen{display:flex;gap:4px;flex:1 1 auto}
+#npLen button{flex:1 1 0;padding:6px 2px;font-size:13px;min-width:34px}
+#npInfo{font-size:12px;color:var(--dim);order:9;flex:1 1 100%}
+#npNeck{overflow-x:auto;margin-top:4px;overscroll-behavior-x:contain}
+#npNeck svg{display:block;width:100%;min-width:560px;height:auto}
+/* the project as text */
+.modal.txt{max-width:900px;display:flex;flex-direction:column;gap:10px}
+.modal.txt h2{margin:0}
+#projText{width:100%;box-sizing:border-box;height:min(56vh,520px);resize:vertical;font:13px/1.5 ui-monospace,Consolas,Menlo,monospace;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre;overflow:auto}
+#projText:focus{outline:none;border-color:var(--accent)}
+#txtMsg{font-size:13px;color:var(--dim);white-space:pre-wrap;min-height:18px;max-height:110px;overflow-y:auto}
+#txtMsg.bad{color:var(--rec)}
+.modal.txt .btns{margin:0}
 /* editor */
 .ehead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #chordIn{font-size:26px;font-weight:800;width:190px;padding:3px 9px}
@@ -230,9 +272,9 @@ button.on{background:var(--on-bg);border-color:var(--accent);color:var(--accent)
 .vnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 4px}
 .neckwrap{overflow-x:auto;margin:6px -6px 0;padding:0 6px}
 #neck svg{display:block;width:100%;height:auto;min-width:520px}
-#neck .hit{cursor:pointer;fill:transparent}
-#neck .hit:hover{fill:var(--c-beat)}
-#neck text{pointer-events:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#neck .hit,#npNeck .hit{cursor:pointer;fill:transparent}
+#neck .hit:hover,#npNeck .hit:hover{fill:var(--c-beat)}
+#neck text,#npNeck text{pointer-events:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .tones{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 4px;min-height:28px}
 .chip{display:inline-flex;gap:6px;align-items:baseline;padding:3px 10px;border-radius:999px;background:var(--c);color:var(--ci);font-size:13px;border:1.5px solid var(--c)}
 .chip b{font-weight:800}
@@ -377,6 +419,10 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
   .ton select{width:108px;height:36px;font-size:15px;font-weight:700}
   #progPanel{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 10px 10px}
   .grid{--gb:var(--bg);gap:6px;margin:0}
+  #melPanel{display:none}          /* too crowded here: the melody is for larger screens */
+  #projText{font-size:16px;height:52vh}
+  #txtDlg{padding:8px}
+  .modal.txt{padding:12px}
   .cell{padding:2px 1px}
   .seg .nm{font-size:max(11px,calc(16px*var(--r)))}
   .picking header{display:none}
@@ -540,11 +586,22 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
     </div>
   </div>
 
+  <div class="panel" id="melPanel">
+    <div class="mhead">
+      <span class="ttl">Melody</span>
+      <button id="melHear" title="Hear the melody during playback">Hear</button>
+      <button id="melClear" title="Remove every melody note (undo with Ctrl+Z)">Clear</button>
+      <span class="note" id="melHint">Click a string to place a note. Drag notes to move them, or their right end to change the length.</span>
+    </div>
+    <div id="melRows"></div>
+  </div>
+
   <div class="panel exportp">
     <div class="row">
       <button id="exportPng" title="Preview the progression as a vertical A4 page, then download it">⤓ Export chart (A4)…</button>
       <button id="exportJson" title="Download this project as a file you can import elsewhere">⤓ Export project</button>
       <button id="importJson" title="Open a project file exported from Chords">⤒ Import project</button>
+      <button id="projTextBtn" title="See and edit the whole project as text: chords, shapes and melody. Handy with an AI assistant in the browser">✎ Project as text</button>
       <span class="note" id="saveNote">Saved in this browser.</span>
     </div>
   </div>
@@ -563,6 +620,8 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
       <div><span class="kk"><kbd>X</kbd></span>Remove the chord, or an empty bar</div>
       <div><span class="kk"><kbd>Del</kbd></span>Clear the chord name</div>
       <div><span class="kk"><kbd>H</kbd></span>Hear the voicing</div>
+      <div><span class="kk"><kbd>Tab</kbd></span>In a melody note: on to the next one, or a new one</div>
+      <div><span class="kk"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span>In a melody note: other notes, fret down or up</div>
       <div><span class="kk"><kbd>/</kbd></span>Find chord: name the notes on the neck</div>
       <div><span class="kk"><kbd>Home</kbd></span>Go to bar 1</div>
       <div><span class="kk"><kbd>↑</kbd><kbd>↓</kbd></span>Tempo ±1 BPM (with ⇧: ±5)</div>
@@ -615,6 +674,18 @@ kbd{display:inline-block;background:var(--panel2);border:1px solid var(--line2);
       <div class="exprow two"><button id="expGray" title="For printing">Grayscale</button><button id="expCol" title="The theme’s colours">Colours</button></div>
       <div class="exprow two last"><button id="expClose">Close</button><button id="expGo" class="primary" title="A4 page, 300 dots per inch">⤓ PNG</button></div>
     </div>
+  </div>
+</div>
+<div id="notePop" role="dialog" aria-label="Melody note">
+  <div class="nprow"><input id="npFret" type="text" inputmode="numeric" maxlength="2" autocomplete="off" title="Fret. Tab: next note, ← →: other notes, ↑ ↓: fret up or down"><div id="npInfo"></div><div id="npLen"></div><button id="npDel" title="Delete this note (Del)">✕</button></div>
+  <div id="npNeck"></div>
+</div>
+<div class="overlay" id="txtDlg">
+  <div class="modal txt">
+    <h2>Project as text</h2>
+    <textarea id="projText" aria-label="Project as text" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+    <div id="txtMsg" role="status"></div>
+    <div class="btns"><button id="txtCopy">Copy</button><button id="txtReset" title="Back to the project as it is now">Reset</button><button id="txtClose" style="margin-left:auto">Close</button><button id="txtApply" class="primary" title="Ctrl+Enter">Apply</button></div>
   </div>
 </div>
 <div id="menu"></div>
@@ -959,7 +1030,7 @@ function pickAuto(list, ref, inst){
 // song.bars[i].segs = [{len (eighth notes), sym, v: {instrumentId: frets[]}}]; the lengths in a bar add up to 2 × beats per bar.
 // No sym: free time, or with rest a pause. mute: a silent chord. song.gaps marks songs where free time is silent
 const DEF = {inst: 'uke-soprano', bpm: 90, bpb: 4, song: null, zoom: 1, metro: true, metroVol: 0.7, countIn: false, sound: 'chord', soundVol: 0.6,
-  overlay: 'chord', keyRoot: 0, keyScale: 'major', tonic: null, tonicMinor: false, labels: 'degree', follow: true, palette: {}, a4: null, a4Gray: true};
+  overlay: 'chord', keyRoot: 0, keyScale: 'major', tonic: null, tonicMinor: false, labels: 'degree', follow: true, palette: {}, a4: null, a4Gray: true, melOn: true};
 const LS_KEY = 'chords.v1';
 const PROJ_KEYS = ['inst', 'bpm', 'bpb', 'song', 'metro', 'countIn', 'sound', 'overlay', 'keyRoot', 'keyScale', 'tonic', 'tonicMinor'];
 let S;
@@ -1003,6 +1074,13 @@ function fillHeld(bars){
     b.segs = out;
   }
 }
+/** Melody notes of a bar, checked: {t: sixteenths from the start of the bar, len: sixteenths, at: {instrumentId: [string, fret]}}. The first position in `at` is the one that was entered. */
+function cleanMel(list, Q){
+  return (Array.isArray(list) ? list : []).filter(n => n && typeof n === 'object' && n.at && typeof n.at === 'object').map(n => ({
+    t: Math.round(+n.t), len: Math.max(1, Math.round(+n.len) || 2),
+    at: Object.fromEntries(Object.entries(n.at).filter(([id, p]) => { const i = INSTS.find(x => x.id === id); return i && Array.isArray(p) && Number.isInteger(p[0]) && Number.isInteger(p[1]) && p[0] >= 0 && p[0] < i.tuning.length && p[1] >= 0 && p[1] <= i.frets; }))
+  })).filter(n => n.t >= 0 && n.t < Q && Object.keys(n.at).length);
+}
 function normalizeBar(b, E){
   let segs = (b && Array.isArray(b.segs) ? b.segs : []).filter(g => g && typeof g === 'object')
     .map(g => ({len: Math.max(1, Math.round(+g.len) || 1), sym: String(g.sym || ''), v: g.v && typeof g.v === 'object' ? g.v : {}, ...(g.mute ? {mute: true} : {}), ...(g.rest ? {rest: true} : {})}));
@@ -1017,7 +1095,8 @@ function normalizeBar(b, E){
       else { const big = segs.reduce((a, g) => g.len > a.len ? g : a); if (big.len <= 1) break; big.len--; diff++; }
     }
   }
-  return {segs};
+  const mel = cleanMel(b && b.mel, 2 * E);
+  return mel.length ? {segs, mel} : {segs};
 }
 function ensureSong(){
   if (!S.song || !Array.isArray(S.song.bars) || !S.song.bars.length) S.song = makeSong(['C', 'Am', 'F', 'G']);
@@ -1040,7 +1119,7 @@ function saveNow(){
   try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {}
   return idb('readwrite', st => st.put({name: S.projectName, updated: Date.now(), settings: projectSettings()}, S.projectId));
 }
-function save(){ clearTimeout(saveT); saveT = setTimeout(saveNow, 300); }
+function save(){ syncText(); clearTimeout(saveT); saveT = setTimeout(saveNow, 300); }
 
 /* ---------------- timeline: every slot with the chord it sounds ---------------- */
 // item = {bar, si, start (eighth), len, seg, src: the segment when it holds a readable chord, c: that chord, bad, own, mute}
@@ -1274,7 +1353,9 @@ function tileSVG(inst, c, fr){
 }
 
 const FW = [0]; for (let k = 1; k <= 24; k++) FW.push(64 * Math.pow(0.955, k - 1));   // fret widths shrink up the neck, a little
-function neckSVG(inst, c, fr, sc){
+function neckSVG(inst, c, fr, sc, mel = []){
+  const rings = new Map();           // melody notes: a hollow circle around the fret
+  mel.forEach(x => { const k = x.s + ',' + x.f; rings.set(k, [...(rings.get(k) || []), x.i]); });
   const tun = inst.tuning, n = tun.length, F = inst.frets;
   const LB = 34, OP = 40, RH = 34, TOP = 8, BOT = 22, DR = 12.5;
   const nut = LB + OP, X = [nut];
@@ -1298,9 +1379,9 @@ function neckSVG(inst, c, fr, sc){
     o += `<line x1="${LB + 4}" x2="${X[F]}" y1="${ry(s)}" y2="${ry(s)}" stroke="var(--dim)" stroke-width="${w.toFixed(2)}" opacity=".75"/>`;
     o += `<text x="${LB / 2 - 2}" y="${ry(s)}" font-size="13" font-weight="700" fill="var(--text)" text-anchor="middle" dominant-baseline="central">${noteName(tun[s], flatN)}</text>`;
   }
-  const label = (t, pc) => S.labels === 'none' ? '' : S.labels === 'note' ? (t ? t.name : noteName(pc, flatN)) : (t ? t.label : GENERIC[mod(pc - c.root, 12)]);
+  const label = (t, pc) => S.labels === 'none' ? '' : S.labels === 'note' || !c ? (t ? t.name : noteName(pc, flatN)) : (t ? t.label : GENERIC[mod(pc - c.root, 12)]);
   const dot = (x, y, role, txt, on) => {
-    let d = on ? `<circle cx="${x}" cy="${y}" r="${DR + 3.2}" fill="none" stroke="var(--text)" stroke-width="2.2"/>` : '';
+    let d = on ? `<circle cx="${x}" cy="${y}" r="${DR + 2.1}" fill="none" stroke="var(--text)" stroke-width="2"/>` : '';
     d += `<circle cx="${x}" cy="${y}" r="${DR}" fill="var(--r-${role})" ${on ? '' : 'fill-opacity=".22" stroke="var(--r-' + role + ')" stroke-opacity=".55" stroke-width="1.2"'}/>`;
     if (txt) d += `<text x="${x}" y="${y + .5}" font-size="${txt.length >= 3 ? 9.5 : 11}" font-weight="800" fill="${on ? `var(--r-${role}-ink)` : `var(--r-${role})`}" text-anchor="middle" dominant-baseline="central">${esc(txt)}</text>`;
     return d;
@@ -1310,7 +1391,9 @@ function neckSVG(inst, c, fr, sc){
       const pc = mod(tun[s] + f, 12), on = !!fr && fr[s] === f, t = c ? toneAt(c, pc) : null, x = cx(f), y = ry(s);
       if (t) o += dot(x, y, t.role, label(t, pc), on);
       else if (on) o += dot(x, y, 'other', c ? label(null, pc) : '', true);
+      else if (rings.has(s + ',' + f)) o += `<circle cx="${x}" cy="${y}" r="${DR}" fill="var(--panel2)"/><text x="${x}" y="${y + .5}" font-size="11" font-weight="800" fill="var(--accent)" text-anchor="middle" dominant-baseline="central">${label(null, pc)}</text>`;
       else if (sc && sc.set.has(pc)) o += `<circle cx="${x}" cy="${y}" r="6" fill="var(--r-scale)" stroke="var(--panel2)" stroke-width="2.5"/>`;
+      if (rings.has(s + ',' + f)) o += `<circle class="mring" data-i="${rings.get(s + ',' + f)}" cx="${x}" cy="${y}" r="${DR + 4.6}"/>`;
     }
     if (fr && (fr[s] === null || fr[s] === undefined)) o += `<text x="${cx(0)}" y="${ry(s)}" font-size="17" fill="var(--dim)" text-anchor="middle" dominant-baseline="central">×</text>`;
   }
@@ -1370,6 +1453,7 @@ function renderGrid(){
   g.querySelectorAll('.cell').forEach((el, i) => { const it = items[i]; segEls[it.bar][it.si] = el.querySelector('.seg'); fillEls[it.bar][it.si] = el.querySelector('.fill'); });
   nowEl = curEl = null; lastBar = -2;
   $('#dBars').textContent = '/ ' + nBars();
+  renderMel();
 }
 /** Name left, step right, always on one row: shrink both just enough when they don't fit. */
 function fitHeads(){
@@ -1390,7 +1474,8 @@ function markSel(){
   const e = segEls[sel.bar] && segEls[sel.bar][sel.seg];
   if (e) e.classList.add('sel');
 }
-function selectSeg(bar, si, user){
+/** user: picked by hand, so the playhead goes there too. stay: don't scroll the page to its card. */
+function selectSeg(bar, si, user, stay){
   if (user) { const g = S.song.bars[bar].segs[si]; if (tidy(g)) { flatC = null; selectObj(g); ({bar, seg: si} = sel); renderGrid(); } }
   sel = {bar, seg: si};
   markSel(); renderEditor();
@@ -1399,7 +1484,7 @@ function selectSeg(bar, si, user){
     if (playing) reanchor(b); else cueE = b;
     lastBar = -2;
     const e = segEls[bar] && segEls[bar][si];
-    if (e && e.scrollIntoView) e.scrollIntoView({block: 'nearest'});
+    if (e && e.scrollIntoView && !stay) e.scrollIntoView({block: 'nearest'});
   }
 }
 function stepSel(d){
@@ -1461,7 +1546,7 @@ function renderEditor(){
   $('#eSub').innerHTML = sub;
   $('#muteBtn').disabled = it.bad; $('#muteBtn').classList.toggle('on', it.mute || isRest(seg)); $('#muteBtn').textContent = it.src || it.bad ? 'Mute' : 'Pause';
   const nw = $('.neckwrap'), nx = nw.scrollLeft;
-  $('#neck').innerHTML = neckSVG(inst, c, fr, sc);
+  $('#neck').innerHTML = neckSVG(inst, c, fr, sc, finding || isPhone() ? [] : melIn(it)); melNow = null;
   fitNeck(it, fr, nx);
   if (picking() || dropping()) renderPicker();
   // voicings
@@ -1577,7 +1662,7 @@ function clearSym(){ const it = selItem(); if (isGap(it.seg)) return; remember()
 function removeSeg(){
   const it = selItem();
   if (!isGap(it.seg)) clearSym();
-  else if (S.song.bars[it.bar].segs.every(isGap) && nBars() > 1) removeBar();
+  else if (S.song.bars[it.bar].segs.every(isGap) && !(S.song.bars[it.bar].mel || []).length && nBars() > 1) removeBar();
 }
 function removeBar(){
   const it = selItem();
@@ -1657,6 +1742,8 @@ function slideShapes(g, sym, d){
 function transpose(d){
   remember();
   for (const b of S.song.bars) for (const g of b.segs) if (g.sym.trim() && parseChord(g.sym) && !parseChord(g.sym).bad) { g.sym = transposeSym(g.sym, d); slideShapes(g, g.sym, d); }
+  const inst = curInst();
+  for (const b of S.song.bars) for (const n of b.mel || []) { const [s, f] = notePos(n); n.at = {[inst.id]: f + d >= 0 && f + d <= inst.frets ? [s, f + d] : placePitch(inst.tuning[s] + f + d, inst, f, b.mel.filter(x => x !== n && x.t === n.t).map(x => notePos(x)[0]))}; }
   if (S.overlay === 'key' || hasTonic()) S.keyRoot = mod(S.keyRoot + d, 12);
   if (hasTonic()) S.tonic = mod(S.tonic + d, 12);
   syncControls();
@@ -1907,6 +1994,7 @@ function initPicker(){
     ci.readOnly = isPhone();
     if (isPhone() && playing) stopTransport();       // there is no transport to stop it with
     if (!isPhone()) closePicker();
+    closeNote();
     neckKey = '';
     renderGrid(); renderEditor();
     const e = segEls[sel.bar] && segEls[sel.bar][sel.seg]; if (e && isPhone()) e.scrollIntoView({block: 'nearest'});
@@ -1930,6 +2018,7 @@ function initPicker(){
       {label: 'Clear all chords', act: () => $('#clearChords').click()}, '-',
       {label: (app.classList.contains('show-opts') ? 'Hide' : 'Show') + ' labels & scale', act: () => { app.classList.toggle('show-opts'); }},
       {label: 'Note colours', act: () => $('#palBtn').click()}, {label: 'Theme', act: () => themeMenu(b)}, '-',
+      {label: 'Project as text', act: openText},
       {label: 'Export chart (A4)…', act: openExport},
     ]);
   });
@@ -2020,9 +2109,9 @@ function strum(fr, t, vel = 1, up = false){
 }
 async function strumNow(fr){ await ensureCtx(); strum(fr, ctx.currentTime + 0.02); }
 async function pluckNow(m){ await ensureCtx(); pluck(m, ctx.currentTime + 0.01, 1, 'p' + m); }
-/** Stop every ringing string at time t. */
-function hush(t){ for (const k in ringing) { try { ringing[k].g.gain.setTargetAtTime(0, t, 0.03); ringing[k].src.stop(t + 0.2); } catch (e) {} delete ringing[k]; } }
-function chokeAll(){ if (ctx) hush(ctx.currentTime); }
+/** Stop the ringing chord at time t; with `all` the melody too. */
+function hush(t, all){ for (const k in ringing) { if (!all && k.startsWith('mel')) continue; try { ringing[k].g.gain.setTargetAtTime(0, t, 0.03); ringing[k].src.stop(t + 0.2); } catch (e) {} delete ringing[k]; } }
+function chokeAll(){ if (ctx) hush(ctx.currentTime, true); }
 
 /** The sound of the progression at eighth e (looped position), played at time t. */
 function soundAt(e, t){
@@ -2094,7 +2183,7 @@ function schedule(){
       else {
         const e = mod(schedE, TE);
         if (S.metro && e % 2 === 0) click(t, e === 0 ? 2 : e % E === 0 ? 1 : 0);
-        soundAt(e, t);
+        soundAt(e, t); melodyAt(e, t);
       }
     }
     schedE++;
@@ -2145,6 +2234,7 @@ function frame(){
   $('#readout').classList.toggle('counting', !!countLeft);
   const dbar = countLeft ? '−' + countLeft : String(bar + 1);
   if ($('#dBar').textContent !== dbar) $('#dBar').textContent = dbar;
+  melFrame(live ? pe * 2 : -1, it);
   const ne = it && segEls[it.bar] ? segEls[it.bar][it.si] : null;
   if (ne !== nowEl) { if (nowEl) nowEl.classList.remove('now'); nowEl = live ? ne : null; if (nowEl) nowEl.classList.add('now'); }
   if (it !== lastNow) {
@@ -2155,7 +2245,7 @@ function frame(){
     $('#nbName').textContent = nx ? nx.src.sym.trim() : '–';
     const nf = nx && voicingOf(nx);
     $('#nbMini').innerHTML = nf ? miniSVG(curInst(), nx.c, nf) : '';
-    if (live && S.follow && it && it.src && document.activeElement !== $('#chordIn') && (it.bar !== sel.bar || it.si !== sel.seg)) selectSeg(it.bar, it.si, false);
+    if (live && S.follow && it && (it.src || melIn(it).length) && document.activeElement !== $('#chordIn') && (it.bar !== sel.bar || it.si !== sel.seg)) selectSeg(it.bar, it.si, false);
   }
 }
 
@@ -2448,6 +2538,386 @@ function zoomExport(d){
 function openExport(){ closePicker(); renderExport(); $('#expDlg').classList.add('show'); }
 
 
+/* ---------------- melody: a tab under the chords ---------------- */
+const barQ = () => 4 * S.bpb, totalQ = () => nBars() * barQ();       // in sixteenths
+/** Where to play pitch m: on the string that keeps the fret closest to `near`, an octave off only if it has to be. */
+function placePitch(m, inst, near, taken = []){
+  for (const o of [0, 12, -12, 24, -24, 36, -36]) {
+    let best = null;
+    inst.tuning.forEach((x, s) => { const f = m + o - x; if (!taken.includes(s) && f >= 0 && f <= inst.frets && (!best || Math.abs(f - near) < Math.abs(best[1] - near))) best = [s, f]; });
+    if (best) return best;
+  }
+  return taken.length ? placePitch(m, inst, near) : [0, 0];
+}
+/** [string, fret] of a note on the current instrument; on another one than it was written for, the same pitch. */
+function notePos(n, inst = curInst(), taken){
+  if (n.at[inst.id]) return n.at[inst.id];
+  const [id, [s, f]] = Object.entries(n.at)[0];
+  return placePitch(instById(id).tuning[s] + f, inst, f, taken);
+}
+/** The pitch a note was written at. */
+const srcPitch = n => { const [id, [s, f]] = Object.entries(n.at)[0]; return instById(id).tuning[s] + f; };
+let melList = [], melLen = 2, melFret = 0, melGeo = null, melNow = null, melSpot = null;
+/** Every note in order: {n, bar, a: start in the song, len, s, f, m: pitch}. */
+function melody(){
+  const Q = barQ(), inst = curInst(), out = [];
+  S.song.bars.forEach((b, bar) => [...(b.mel || [])].sort((x, y) => !!y.at[inst.id] - !!x.at[inst.id] || x.t - y.t || srcPitch(y) - srcPitch(x)).forEach(n => {
+    const [s, f] = notePos(n, inst, out.filter(x => x.bar === bar && x.n.t === n.t).map(x => x.s)); out.push({n, bar, a: bar * Q + n.t, len: n.len, s, f, m: inst.tuning[s] + f});
+  }));
+  return out.sort((x, y) => x.a - y.a || x.s - y.s);
+}
+const dropNote = n => S.song.bars.forEach(b => { if (b.mel) b.mel = b.mel.filter(x => x !== n); });
+/** Put a note at sixteenth `a` of the song. */
+function putNote(n, a){ const Q = barQ(), b = S.song.bars[Math.floor(a / Q)]; dropNote(n); n.t = a % Q; (b.mel = b.mel || []).push(n); }
+/** One note at a time on a string: make room around the edited note, or a Set of them. The others stay as they are, also where another instrument's tuning makes them meet. */
+function tidyMel(keep){
+  const last = {}, TQ = totalQ(), K = keep instanceof Set ? keep : new Set([keep]);
+  for (const x of melody()) {
+    const p = last[x.s];
+    if (p && !K.has(p.n) && !K.has(x.n)) { last[x.s] = x; continue; }      // only make room around the edited note
+    if (p && p.a === x.a) { if (K.has(x.n)) dropNote(p.n); else { dropNote(x.n); continue; } }
+    else if (p) p.n.len = Math.min(p.n.len, x.a - p.a);
+    x.n.len = Math.min(x.n.len, TQ - x.a);
+    last[x.s] = x;
+  }
+}
+/** Room for a note at `a` on string s, up to the next note there. */
+const roomAt = (a, s, not) => melody().reduce((r, x) => x.n !== not && x.s === s && x.a > a ? Math.min(r, x.a - a) : r, totalQ() - a);
+const chordAt = a => itemAt(Math.floor(a / 2));
+/** The notes that sound during a slot. */
+const melIn = it => melList.map((x, i) => ({...x, i})).filter(x => x.a < (it.start + it.len) * 2 && x.a + x.len > it.start * 2);
+const fmt16 = q => { let a = q, b = 16; while (a % 2 === 0 && b > 1) { a /= 2; b /= 2; } return b === 1 ? a + '/1' : a + '/' + b; };
+
+function renderMel(){
+  const box = $('#melRows'), inst = curInst(), n = inst.tuning.length, Q = barQ(), N = nBars();
+  melList = melody(); melNow = melSpot = null;
+  if (isPhone()) { box.innerHTML = ''; melGeo = null; closeNote(); return; }
+  const G = 17, room = Math.max(120, box.clientWidth - G - 2), RS = 15, HD = 19;
+  let per = Math.min(N, Math.max(1, Math.floor(room / (Q * 14)))); per = 2 ** Math.floor(Math.log2(per));
+  const cell = Math.min(room / (per * Q), 24), RH = HD + n * RS + 3;
+  melGeo = {G, RS, HD, Q, per, cell, RH, n};
+  const y = s => HD + (n - 1 - s) * RS + RS / 2, X = q => G + q * cell, items = flat();
+  let h = '';
+  for (let r = 0; r * per < N; r++) {
+    const bars = Math.min(per, N - r * per), q0 = r * per * Q, q1 = q0 + bars * Q, W = X(bars * Q) + 1.5;
+    let o = '';
+    for (const m of [...Array(bars * Q + 1).keys()]) { const k = m % Q === 0 ? 2 : m % 4 === 0 ? 1 : 0; o += `<path d="M${X(m)} ${y(n - 1) - (k === 2 ? 3 : 0)}V${y(0) + (k === 2 ? 3 : 0)}" stroke="var(--${k === 2 ? 'dim' : 'line2'})" stroke-width="${k === 2 ? 1.6 : 1}" opacity="${[.3, .8, 1][k]}"/>`; }
+    for (let s = 0; s < n; s++) o += `<path d="M${G} ${y(s)}H${X(bars * Q)}" stroke="var(--dim)" opacity=".6"/><text x="1" y="${y(s)}" font-size="10.5" font-weight="700" fill="var(--dim)" dominant-baseline="central">${noteName(inst.tuning[s])}</text>`;
+    for (const it of items) if (it.start * 2 >= q0 && it.start * 2 < q1) {
+      const x = X(it.start * 2 - q0), nm = it.src ? esc(it.src.sym.trim()) : '–';
+      o += `<g class="mc${it.mute ? ' mute' : ''}" data-bar="${it.bar}" data-si="${it.si}"><title>Go to ${it.src ? nm : 'this spot'}</title><rect x="${x + 1}" y="0" width="${it.len * 2 * cell - 2}" height="${HD - 3}" rx="4"\/><text x="${x + 5}" y="12" font-size="11.5" font-weight="700">${nm}<\/text><\/g>`;
+    }
+    melList.forEach((x, i) => {
+      const a = Math.max(x.a, q0), e = Math.min(x.a + x.len, q1); if (a >= e) return;
+      const c = chordAt(x.a).c, t = c ? toneAt(c, x.m) : null, cl = `var(--r-${t ? t.role : 'other'})`, w = (e - a) * cell - 2, hh = RS - 2.5;
+      o += `<g class="mn${mp && mp.n === x.n ? ' sel' : ''}" data-i="${i}"><rect x="${X(a - q0) + 1}" y="${y(x.s) - hh / 2}" width="${w}" height="${hh}" rx="${Math.min(hh / 2, 5)}" fill="var(--panel2)"/><rect class="nb" x="${X(a - q0) + 1}" y="${y(x.s) - hh / 2}" width="${w}" height="${hh}" rx="${Math.min(hh / 2, 5)}" fill="${cl}" stroke="${cl}"/>` +
+        (a === x.a ? `<text x="${X(a - q0) + 1 + Math.min(w, cell + 2) / 2}" y="${y(x.s) + .5}" font-size="${x.f > 9 ? 10.5 : 11.5}" font-weight="800" fill="var(--text)" text-anchor="middle" dominant-baseline="central">${x.f}</text>` : '') + '</g>';
+    });
+    h += `<svg data-r="${r}" width="${W}" height="${RH}" viewBox="0 0 ${W} ${RH}" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;
+  }
+  box.innerHTML = '<i id="melCur"></i>' + h + '<i id="melHover"></i><i id="melHead"></i>';
+  $('#melHint').style.display = melList.length ? 'none' : '';
+  $('#melClear').disabled = !melList.length; $('#melHear').classList.toggle('on', S.melOn);
+  if (mp && !melList.some(x => x.n === mp.n)) closeNote();
+}
+function melChanged(){ renderMel(); renderEditor(); save(); }
+/** The sixteenth and string under the pointer: {a, s, row, q}. */
+function melAt(ev){
+  const g = melGeo; let best = null, bd = 1e9;
+  for (const el of document.querySelectorAll('#melRows svg')) { const b = el.getBoundingClientRect(), d = ev.clientY < b.top ? b.top - ev.clientY : ev.clientY > b.bottom ? ev.clientY - b.bottom : 0; if (d < bd) { bd = d; best = {el, b}; } }
+  const r = +best.el.dataset.r, bars = Math.min(g.per, nBars() - r * g.per), q = clamp(Math.floor((ev.clientX - best.b.left - g.G) / g.cell), 0, bars * g.Q - 1);
+  return {a: r * g.per * g.Q + q, q, s: clamp(g.n - 1 - Math.floor((ev.clientY - best.b.top - g.HD) / g.RS), 0, g.n - 1), el: best.el, inX: ev.clientX - best.b.left >= g.G && ev.clientX - best.b.left <= g.G + bars * g.Q * g.cell};
+}
+
+/* the note pop-up: type a fret or click it on the string, and choose the length */
+let mp = null;         // {n: the note, undo: whether this visit already has its undo step}
+const NOTE_LENS = [1, 2, 3, 4, 6, 8, 12, 16];
+const mpInfo = () => mp && melList.find(x => x.n === mp.n);
+function mpRemember(){ if (mp && !mp.undo) { remember(); mp.undo = true; } }
+function addNote(a, s){
+  const inst = curInst(), c = chordAt(a).c;
+  let f = clamp(melFret, 0, inst.frets);
+  if (c) { let bd = 99; for (let k = 0; k <= inst.frets; k++) if (toneAt(c, inst.tuning[s] + k) && Math.abs(k - melFret) < bd) { bd = Math.abs(k - melFret); f = k; } }   // start from the nearest chord tone
+  const n = {t: 0, len: Math.min(melLen, roomAt(a, s)), at: {[inst.id]: [s, f]}};
+  remember();
+  putNote(n, a); tidyMel(n);
+  mp = {n, undo: true};
+  melChanged(); openNote(n, true);
+  pluckNow(inst.tuning[s] + f);
+}
+function openNote(n, fresh){
+  if (!mp || mp.n !== n) mp = {n, undo: !!fresh};
+  const it = chordAt(melody().find(x => x.n === n).a);
+  if (it.bar !== sel.bar || it.si !== sel.seg) selectSeg(it.bar, it.si, false);      // the chart shows the chord it is played over
+  if (!playing) cueE = Math.floor(it.start / 2) * 2;
+  renderMel(); renderNote();
+  $('#notePop').style.display = 'block';
+  placeNote();
+  const at = document.querySelector('#melRows .mn.sel'); if (at) { const b = at.getBoundingClientRect(), v = innerHeight; if (b.top < 0 || b.bottom > v) at.scrollIntoView({block: 'center'}); }
+  const x = mpInfo(), w = $('#npNeck'), sv = w.querySelector('svg'), k = sv.clientWidth / sv.viewBox.baseVal.width;
+  let p = 74; for (let i = 1; i < x.f; i++) p += FW[i];
+  w.scrollLeft = p * k - w.clientWidth / 2;
+  placeNote();
+  const i = $('#npFret'); i.value = x.f;
+  i.focus(); i.select();
+}
+function renderNote(){
+  const x = mpInfo(); if (!x) return;
+  const inst = curInst(), c = chordAt(x.a).c, room = roomAt(x.a, x.s, x.n), w = $('#npNeck'), sx = w.scrollLeft, b = (x.a % barQ()) / 4 + 1;
+  $('#npInfo').textContent = `Bar ${x.bar + 1}, beat ${b} · ${noteName(x.m, c ? c.flat : false)} · ${fmt16(x.len)}`;
+  $('#npLen').innerHTML = NOTE_LENS.map(q => `<button data-q="${q}" class="${q === x.len ? 'on' : ''}"${q > room ? ' disabled' : ''}>${fmt16(q)}</button>`).join('');
+  w.innerHTML = neckSVG({...inst, tuning: [inst.tuning[x.s]]}, c, [x.f], scaleSet(c));
+  w.scrollLeft = sx;
+}
+function placeNote(){
+  const g = document.querySelector('#melRows .mn.sel'), p = $('#notePop'); if (!g || !mp) return;
+  const r = g.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+  const row = g.ownerSVGElement.getBoundingClientRect();        // below the whole tab line, or above it
+  p.style.left = clamp(r.left - 20, 8, Math.max(8, document.documentElement.clientWidth - w - 8)) + "px";
+  p.style.top = (row.bottom + 6 + h <= innerHeight - 6 ? row.bottom + 6 : row.top - h - 6 >= 6 ? row.top - h - 6 : Math.max(6, innerHeight - h - 6)) + 'px';
+}
+function closeNote(){ if (!mp) return; mp = null; $('#notePop').style.display = 'none'; if ($('#notePop').contains(document.activeElement)) document.activeElement.blur(); document.querySelectorAll('#melRows .mn.sel').forEach(e => e.classList.remove('sel')); }
+function setNoteFret(f){
+  const x = mpInfo(), inst = curInst(); if (!x || f < 0 || f > inst.frets) return;
+  if (f !== x.f) { mpRemember(); x.n.at = {[inst.id]: [x.s, f]}; melChanged(); renderNote(); }
+  melFret = f;
+  pluckNow(inst.tuning[x.s] + f);
+}
+function setNoteLen(q){
+  const x = mpInfo(); if (!x) return;
+  q = clamp(q, 1, roomAt(x.a, x.s, x.n)); melLen = q;
+  if (q === x.len) return;
+  mpRemember(); x.n.len = q; melChanged(); renderNote(); placeNote();
+}
+function deleteNote(){ const x = mpInfo(); if (!x) return; mpRemember(); dropNote(x.n); closeNote(); melChanged(); }
+/** On to the note that follows, or a new one right after this one. */
+function nextNote(){
+  const x = mpInfo(), a = x.a + x.len, y = melList.find(z => z.a >= x.a && z !== x && (z.a > x.a || z.s > x.s) && z.a <= a);
+  if (y) openNote(y.n); else if (a < totalQ()) addNote(a, x.s); else closeNote();
+}
+function stepNote(d){ const i = melList.findIndex(x => x.n === mp.n), y = melList[i + d]; if (y) openNote(y.n); }
+
+/** Tap a string to place a note, tap a note to edit it; drag a note to move it, or its right end to change its length. */
+function initMelody(){
+  const box = $('#melRows'), pop = $('#notePop'), inp = $('#npFret');
+  let d = null;
+  box.addEventListener('pointerdown', e => {
+    if (e.button || d || e.target.closest('.mc')) return;
+    const g = e.target.closest('.mn'), at = melAt(e); if (!at.inX && !g) return;
+    const x = g && melList[+g.dataset.i], b = g && g.getBoundingClientRect(), edge = e.pointerType === 'mouse' ? 7 : 12;
+    d = {id: e.pointerId, x0: e.clientX, y0: e.clientY, at, n: x && x.n, from: x && {...x}, grab: x ? at.a - x.a : 0, size: x && b.width > edge * 2 && e.clientX > b.right - edge, on: false, pre: null};
+    box.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener('pointermove', e => {
+    if (!d) { hover(e); return; }
+    if (e.pointerId !== d.id || !d.n) return;
+    if (!d.on) { if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 5) return; d.on = true; d.pre = snap(); closeNote(); box.classList.add('drag'); }
+    const at = melAt(e), F = d.from;
+    if (d.size) d.n.len = clamp(at.a - F.a + 1, 1, roomAt(F.a, F.s, d.n));
+    else {
+      const a = clamp(at.a - d.grab, 0, totalQ() - 1);
+      if (melody().some(x => x.n !== d.n && x.s === at.s && x.a === a)) return;
+      if (at.s !== F.s || d.n.at[S.inst] === undefined) d.n.at = {[S.inst]: [at.s, F.f]}; else d.n.at[S.inst] = [F.s, F.f];
+      putNote(d.n, a);
+    }
+    renderMel();
+  });
+  const up = (e, ok) => {
+    if (!d || e.pointerId !== d.id) return;
+    const g = d; d = null; box.classList.remove('drag');
+    if (g.on) {
+      if (snap() === g.pre) return;
+      if (!ok) { S.song.bars = JSON.parse(g.pre).bars; songChanged(); return; }
+      if (g.size) melLen = g.n.len;
+      remember(g.pre); tidyMel(g.n); melChanged();
+    } else if (ok && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 9) { if (g.n) openNote(g.n); else addNote(g.at.a, g.at.s); }
+  };
+  box.addEventListener('click', e => { const g = e.target.closest('.mc'); if (g) { closeNote(); selectSeg(+g.dataset.bar, +g.dataset.si, true, true); } });
+  box.addEventListener('pointerup', e => up(e, true));
+  box.addEventListener('pointercancel', e => up(e, false));
+  const hover = e => {
+    const h = $('#melHover'); if (e.pointerType !== 'mouse' || !h) return;
+    const g = e.target.closest('.mn'), at = melAt(e);
+    if (g) { const b = g.getBoundingClientRect(); box.style.cursor = b.width > 14 && e.clientX > b.right - 7 ? 'ew-resize' : 'grab'; } else box.style.cursor = '';
+    if (g || !at.inX || e.target.closest('.mc')) { h.style.display = 'none'; return; }
+    const G = melGeo;
+    h.style.cssText = `display:block;left:${G.G + at.q * G.cell + 1}px;top:${+at.el.dataset.r * (G.RH + 6) + G.HD + (G.n - 1 - at.s) * G.RS + 1}px;width:${G.cell * Math.min(melLen, roomAt(at.a, at.s)) - 2}px;height:${G.RS - 2}px;max-width:${(at.el.clientWidth - G.G) - at.q * G.cell - 3}px`;
+  };
+  box.addEventListener('pointerleave', () => { const h = $('#melHover'); if (h) h.style.display = 'none'; });
+  inp.addEventListener('input', () => { const v = inp.value.trim(), ok = /^\d+$/.test(v) && +v <= curInst().frets; inp.classList.toggle('bad', !!v && !ok); if (ok) setNoteFret(+v); });
+  pop.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key, x = mpInfo(), go = fn => { e.preventDefault(); e.stopPropagation(); fn(); };
+    if (k === 'Enter' && e.target !== inp) return;
+    if (k === 'Enter' || k === 'Escape') go(closeNote);
+    else if (k === 'Tab' && !e.shiftKey) go(nextNote);
+    else if (k === 'Tab' || k === 'ArrowLeft') go(() => stepNote(-1));
+    else if (k === 'ArrowRight') go(() => stepNote(1));
+    else if (k === 'ArrowUp' || k === 'ArrowDown') go(() => { const f = clamp(x.f + (k === 'ArrowUp' ? 1 : -1), 0, curInst().frets); setNoteFret(f); inp.value = f; inp.select(); });
+    else if (k === 'Delete' || (k === 'Backspace' && !inp.value)) go(deleteNote);
+  });
+  $('#npLen').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setNoteLen(+b.dataset.q); inp.focus(); } });
+  $('#npNeck').addEventListener('click', e => { const h = e.target.closest('.hit'); if (h && h.dataset.f !== 'x') { setNoteFret(+h.dataset.f); inp.value = h.dataset.f; inp.classList.remove('bad'); } });
+  $('#npDel').addEventListener('click', deleteNote);
+  document.addEventListener('pointerdown', e => { if (mp && !pop.contains(e.target) && !box.contains(e.target)) closeNote(); }, true);
+  window.addEventListener('scroll', e => { if (mp && !pop.contains(e.target)) placeNote(); }, true);
+  $('#melHear').addEventListener('click', () => { S.melOn = !S.melOn; renderMel(); save(); });
+  $('#melClear').addEventListener('click', () => { remember(); S.song.bars.forEach(b => { delete b.mel; }); melChanged(); toast('Melody cleared. Undo brings it back'); });
+}
+/** The melody notes that start in eighth e, played from time t. */
+function melodyAt(e, t){
+  if (!S.melOn) return;
+  const q = eDur() / 2;
+  for (const x of melList) if (Math.floor(x.a / 2) === e) {
+    const at = t + (x.a % 2) * q, end = at + x.len * q, k = 'mel' + x.s;
+    pluck(x.m, at, 1.25, k);
+    ringing[k].g.gain.setTargetAtTime(0, end, .03); ringing[k].src.stop(end + .2);
+  }
+}
+/** Playhead, and the sounding notes lit on the tab and the chart, and the bar the playhead is in. q: sixteenth, or -1 when stopped; cur: the slot it is in. */
+function melFrame(q, cur){
+  const h = $('#melHead'); if (!h || !melGeo) return;
+  const g = melGeo, on = q < 0 ? [] : melList.map((x, i) => q >= x.a && q < x.a + x.len ? i : -1).filter(i => i >= 0), key = on.join();
+  if (q < 0) h.style.display = 'none';
+  else { const r = Math.floor(q / (g.per * g.Q)); h.style.cssText = `display:block;height:${g.RH - g.HD + 4}px;transform:translate(${g.G + (q - r * g.per * g.Q) * g.cell}px,${r * (g.RH + 6) + g.HD - 3}px)`; }
+  const spot = cur ? cur.bar + '.' + cur.si : '';
+  if (spot !== melSpot) {
+    melSpot = spot;
+    const w = g.Q * g.cell, r = cur ? Math.floor(cur.bar / g.per) : 0;
+    $('#melCur').style.cssText = cur ? `display:block;left:${g.G + (cur.bar % g.per) * w}px;top:${r * (g.RH + 6)}px;width:${w}px;height:${g.RH}px` : '';
+    document.querySelectorAll('#melRows .mc').forEach(e => e.classList.toggle('cur', e.dataset.bar + '.' + e.dataset.si === spot));
+  }
+  if (key === melNow) return;
+  melNow = key;
+  document.querySelectorAll('#melRows .mn,#neck .mring').forEach(e => e.classList.toggle('on', e.dataset.i.split(',').some(i => on.includes(+i))));
+}
+
+/* ---------------- the project as text ---------------- */
+const pitchName = m => noteName(m) + (Math.floor(m / 12) - 1);
+function toText(){
+  ensureVoicings();
+  const inst = curInst(), n = inst.tuning.length, E = barE();
+  const L = [
+    '# Chords project. Edit it and press Apply. From the browser console: chords.text reads it, chords.text = `…` sets it.',
+    `# chords: name [frets, string ${n} to 1] beats; … in steps of half a beat. Without [frets] a shape is picked. Also: free, pause, and "muted" after the beats.`,
+    '# melody: beat:string+fret:length, e.g. 2.25:s1f3:1/8 is string 1, fret 3, an eighth long, a sixteenth after beat 2. Steps of 1/16 note (0.25 beat).',
+    `# strings: ${inst.tuning.map((m, s) => `s${n - s} ${pitchName(m)}`).reverse().join(', ')}; frets 0-${inst.frets}. instruments: ${INSTS.map(i => i.id).join(', ')}`,
+    '', `name: ${S.projectName}`, `instrument: ${inst.id}`, `bpm: ${S.bpm}`, `beats: ${S.bpb}`, `tonic: ${hasTonic() ? NICE[S.tonic] + (S.tonicMinor ? ' minor' : ' major') : 'none'}`];
+  const items = flat(), mel = melody();
+  S.song.bars.forEach((b, bi) => {
+    L.push('', `bar ${bi + 1}`, '  chords: ' + items.filter(i => i.bar === bi).map(it => {
+      const g = it.seg, fr = voicingOf(it);
+      return isGap(g) ? `free ${it.len / 2}` : isRest(g) ? `pause ${it.len / 2}` : `${g.sym.trim()}${fr ? ` [${fr.map(f => f === null || f === undefined ? 'x' : f).join(' ')}]` : ''} ${it.len / 2}${g.mute ? ' muted' : ''}`;
+    }).join('; '));
+    const m = mel.filter(x => x.bar === bi);
+    if (m.length) L.push('  melody: ' + m.map(x => `${x.n.t / 4 + 1}:s${n - x.s}f${x.f}:${fmt16(x.len)}`).join(' '));
+  });
+  return L.join('\n') + '\n';
+}
+/** Set the project from text. All or nothing: throws an Error that lists every problem with its line. Settings that are left out stay as they are. */
+function fromText(text){
+  const bad = [], set = {}, bars = [], was = {tonic: S.tonic, tonicMinor: S.tonicMinor};
+  const lines = String(text).split(/\r?\n/).map((s, i) => ({no: i + 1, s: s.trim()})).filter(l => l.s && !/^#(\s|$)/.test(l.s));
+  const err = (l, m) => bad.push(`Line ${l.no}: ${m}`);
+  for (const l of lines) {
+    if (/^bar\b/i.test(l.s)) { bars.push({l, chords: [], melody: []}); continue; }
+    const m = /^([a-z]+)\s*:\s*(.*)$/i.exec(l.s), k = m && m[1].toLowerCase(), v = m && m[2].trim();
+    if (!m) err(l, `can't read “${l.s.slice(0, 40)}”`);
+    else if (k === 'chords' || k === 'melody') { if (!bars.length) err(l, `${k} needs a “bar” line before it`); else bars[bars.length - 1][k].push({...l, v}); }
+    else if (k === 'name') set.name = v.slice(0, 80);
+    else if (k === 'instrument') { const i = INSTS.find(x => x.id === v.toLowerCase() || x.name.toLowerCase() === v.toLowerCase()); if (i) set.inst = i.id; else err(l, `unknown instrument “${v}”`); }
+    else if (k === 'bpm') { if (+v >= 30 && +v <= 300) set.bpm = Math.round(+v); else err(l, 'bpm goes from 30 to 300'); }
+    else if (k === 'beats') { if (Number.isInteger(+v) && +v >= 1 && +v <= 12) set.bpb = +v; else err(l, 'beats goes from 1 to 12'); }
+    else if (k === 'tonic') {
+      const t = /^([A-Ga-g][#b♯♭]?)\s*(m|min|minor|maj|major)?$/.exec(v);
+      if (!v || /^none$/i.test(v)) { set.tonic = null; set.minor = false; }
+      else if (t) { set.tonic = parseChord(t[1][0].toUpperCase() + t[1].slice(1)).root; set.minor = /^(m|min|minor)$/.test(t[2] || ''); }
+      else err(l, `can't read the tonic “${v}”`);
+    } else err(l, `unknown setting “${k}”`);
+  }
+  if (bars.length > 64) bad.push('64 bars is the most a progression can have');
+  const inst = instById(set.inst || S.inst), n = inst.tuning.length, bpb = set.bpb || S.bpb, E = 2 * bpb, Q = 4 * bpb;
+  const now = inst === curInst() ? melody() : [], fresh = new Set();
+  let out = null;
+  try {
+    if ('tonic' in set) { S.tonic = set.tonic; S.tonicMinor = set.minor; }        // steps like V7 count from the new tonic
+    if (bars.length) out = bars.map((b, bi) => {
+      const old = S.song.bars[bi] || {segs: []}, segs = [], open = [], mel = [], pos = [], lc = b.chords[0] || b.l;
+      for (const l of b.chords) for (let p of l.v.split(';').map(x => x.trim()).filter(Boolean)) {
+        const g = newSeg(0), all = p; let m;
+        if ((m = /^(.*?)\s+muted$/i.exec(p))) { g.mute = true; p = m[1]; }
+        if ((m = /^(.*?)\s+(\d+(?:\.\d+)?)$/.exec(p))) { g.len = +m[2] * 2; p = m[1]; if (!Number.isInteger(g.len) || g.len < 1) { err(l, `“${all}”: the length goes in steps of half a beat`); g.len = 1; } } else open.push(g);
+        let fr = null;
+        if ((m = /^(.*?)\s*\[([^\]]*)\]$/.exec(p))) { p = m[1].trim(); fr = m[2].trim().split(/[\s,]+/).map(x => /^[x-]$/i.test(x) ? null : +x); if (fr.length !== n || fr.some(f => f !== null && !(Number.isInteger(f) && f >= 0 && f <= inst.frets))) { err(l, `“${all}”: the shape needs ${n} frets from 0 to ${inst.frets}, or x`); fr = null; } }
+        if (/^pause$/i.test(p)) { g.rest = true; delete g.mute; }
+        else if (/^(free|-)$/i.test(p)) delete g.mute;
+        else {
+          g.sym = stepToSym(p) ?? p; const c = parseChord(g.sym);
+          if (!c || c.bad) err(l, `can't read the chord “${p}”`);
+          const o = old.segs.find(x => x.sym.trim() === g.sym);          // shapes on the other instruments stay
+          if (o) { g.v = cloneV(o.v); delete g.v[inst.id]; }
+          if (fr) g.v[inst.id] = fr;
+        }
+        segs.push(g);
+      }
+      const sum = segs.reduce((a, g) => a + g.len, 0);
+      if (open.length > 1) err(lc, 'only one chord in a bar can go without a length');
+      else if (open.length) { open[0].len = E - sum; if (open[0].len < 1) err(lc, `bar ${bi + 1} has no time left for the chord without a length`); }
+      else if (sum > E) err(lc, `bar ${bi + 1} has ${sum / 2} beats of chords, but only ${bpb} fit`);
+      else if (sum < E) segs.push(newSeg(E - sum));
+      for (const l of b.melody) for (const w of l.v.split(/[\s;]+/).filter(Boolean)) {
+        const m = /^(\d+(?:\.\d+)?):s(\d+)f(\d+)(?::(\d+)(?:\/(\d+))?)?$/i.exec(w);
+        if (!m) { err(l, `can't read the note “${w}”. Write it like 1.5:s1f3:1/8`); continue; }
+        const t = (m[1] - 1) * 4, s = n - m[2], f = +m[3], len = m[4] ? 16 * m[4] / (m[5] || 1) : mel.length ? mel[mel.length - 1].len : 2;
+        if (!Number.isInteger(t) || t < 0 || t >= Q) err(l, `“${w}”: the beat goes from 1 to ${bpb + .75} in steps of 0.25`);
+        else if (s < 0 || s >= n) err(l, `“${w}”: strings go from 1 to ${n}`);
+        else if (f > inst.frets) err(l, `“${w}”: frets go from 0 to ${inst.frets}`);
+        else if (!Number.isInteger(len) || len < 1) err(l, `“${w}”: the length goes in steps of 1/16`);
+        else if (pos.some(x => x[0] === t && x[1] === s)) err(l, `“${w}”: two notes at once on string ${m[2]}`);
+        else {
+          // an unchanged note keeps the strings it was written for on other instruments
+          const same = now.find(x => x.bar === bi && x.n.t === t && x.s === s && x.f === f), note = {t, len, at: same ? same.n.at : {[inst.id]: [s, f]}};
+          mel.push(note); pos.push([t, s]);
+          if (!same || same.len !== len) fresh.add(note);
+        }
+      }
+      return mel.length ? {segs, mel} : {segs};
+    });
+  } finally { S.tonic = was.tonic; S.tonicMinor = was.tonicMinor; }
+  if (bad.length) throw new Error(bad.join('\n'));
+  closeNote(); closePicker(); finding = null;
+  remember();
+  if (set.inst && set.inst !== S.inst) { chokeAll(); S.inst = set.inst; }
+  if (set.name) S.projectName = set.name;
+  if (set.bpm) S.bpm = set.bpm;
+  if ('tonic' in set && (set.tonic !== S.tonic || set.minor !== S.tonicMinor)) { S.tonic = set.tonic; S.tonicMinor = set.minor; if (set.tonic !== null) { S.keyRoot = set.tonic; S.keyScale = set.minor ? 'minor' : 'major'; } }
+  if (bpb !== S.bpb) { S.bpb = bpb; if (!out) S.song.bars = S.song.bars.map(b => normalizeBar(b, E)); buildPips(); }
+  if (out) S.song.bars = out;
+  tidy(); flatC = null; tidyMel(fresh);
+  if (sel.bar >= nBars() || !S.song.bars[sel.bar].segs[sel.seg]) sel = {bar: Math.min(sel.bar, nBars() - 1), seg: 0};
+  songChanged(true);
+}
+let txtDirty = false;
+function syncText(){ if ($('#txtDlg').classList.contains('show') && !txtDirty) $('#projText').value = toText(); }
+function openText(){ closePicker(); closeNote(); txtDirty = false; $('#txtMsg').textContent = ''; $('#txtDlg').classList.add('show'); syncText(); }
+function applyText(){
+  const m = $('#txtMsg');
+  try { fromText($('#projText').value); txtDirty = false; syncText(); m.className = ''; m.textContent = `Applied: ${nBars()} bar${nBars() === 1 ? '' : 's'}, ${melList.length} melody note${melList.length === 1 ? '' : 's'}`; }
+  catch (e) { m.className = 'bad'; m.textContent = 'Nothing changed.\n' + e.message; }
+}
+function initText(){
+  const t = $('#projText');
+  t.addEventListener('input', () => { txtDirty = true; $('#txtMsg').textContent = ''; });
+  t.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); applyText(); } });
+  $('#txtApply').addEventListener('click', applyText);
+  $('#txtReset').addEventListener('click', () => { txtDirty = false; $('#txtMsg').textContent = ''; syncText(); });
+  $('#txtCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand('copy'); } toast('Copied'); });
+  $('#txtClose').addEventListener('click', () => $('#txtDlg').classList.remove('show'));
+  $('#projTextBtn').addEventListener('click', openText);
+}
+/** For scripts and browser assistants: chords.text is the whole project as text; setting it applies it, or throws with the lines that are wrong. */
+window.chords = {get text(){ return toText(); }, set text(t){ fromText(t); }};
+
 /* ---------------- controls ---------------- */
 function syncControls(){
   $('#projName').value = S.projectName; document.title = S.projectName + ' · Chords';
@@ -2492,7 +2962,7 @@ function initControls(){
   $('#appsBtn').addEventListener('click', e => openMenu(e.currentTarget, appsMenu()));
   $('#themeBtn').addEventListener('click', e => themeMenu(e.currentTarget));
 
-  is.addEventListener('change', () => { S.inst = is.value; finding = null; chokeAll(); drawAll(); save(); toast(curInst().name + ': ' + curInst().tuning.slice().reverse().map(m => noteName(m)).join(' ')); });
+  is.addEventListener('change', () => { S.inst = is.value; finding = null; closeNote(); chokeAll(); drawAll(); save(); toast(curInst().name + ': ' + curInst().tuning.slice().reverse().map(m => noteName(m)).join(' ')); });
   $('#bpm').addEventListener('change', e => setBpm(+e.target.value));
   $('#tap').addEventListener('click', tap);
   bpb.addEventListener('change', e => setBpb(+e.target.value));
@@ -2507,7 +2977,7 @@ function initControls(){
   $('#toStart').addEventListener('click', goStart);
   $('#trDn').addEventListener('click', () => transpose(-1));
   $('#trUp').addEventListener('click', () => transpose(1));
-  $('#clearChords').addEventListener('click', () => { remember(); S.song.bars = S.song.bars.map(() => ({segs: [newSeg(barE())]})); songChanged(); toast('Cleared. Undo brings them back'); });
+  $('#clearChords').addEventListener('click', () => { remember(); S.song.bars.forEach(b => { b.segs = [newSeg(barE())]; }); songChanged(); toast('Cleared. Undo brings them back'); });
 
   // editor
   const ci = $('#chordIn');
@@ -2571,6 +3041,8 @@ function initControls(){
   document.addEventListener('drop', e => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f && /json$/i.test(f.name + f.type)) { e.preventDefault(); importProject(f); } });
 
   initMoving();
+  initMelody();
+  initText();
   initPicker();
   document.addEventListener('keydown', onKey);
   let fitT = 0; window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(renderGrid, 80); });
